@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pionou — Apprends les échecs en t'amusant 🦉</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #23213a;
+    --muted: #6b6a80;
+    --surface: #ffffff;
+    --primary: #6c5ce7;
+    --primary-dark: #5847d6;
+    --accent: #ffc94d;
+    --accent-dark: #e8a91c;
+    --success: #2fbf71;
+    --success-dark: #219a5b;
+    --danger: #ff6b6b;
+    --info: #4d96ff;
+    --info-dark: #3579d6;
+    --board-light: #ebecd0;
+    --board-dark: #739552;
+    --board-light-sel: #f6ec6f;
+    --board-dark-sel: #d6d34f;
+    --board-last: rgba(46, 191, 113, .45);
+    --r-sm: 10px; --r-md: 16px; --r-lg: 24px; --r-pill: 999px;
+    --shadow-sm: 0 1px 2px rgba(35,33,58,.08);
+    --shadow-md: 0 2px 6px rgba(35,33,58,.08), 0 12px 32px rgba(35,33,58,.12);
+    --ease: cubic-bezier(.22,.9,.3,1);
+    --spring: cubic-bezier(.34,1.56,.64,1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Nunito", "Baloo 2", "Segoe UI", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 600px at 85% -10%, #ffe9c2 0%, transparent 55%),
+      radial-gradient(900px 500px at -10% 20%, #dfe3ff 0%, transparent 50%),
+      linear-gradient(180deg, #eef0ff 0%, #fff6e8 100%);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 20px 14px 40px;
+    user-select: none;
+  }
+  /* ---------- Header ---------- */
+  .app-header { text-align: center; margin-bottom: 14px; }
+  .logo {
+    font-family: "Baloo 2", "Nunito", sans-serif;
+    font-weight: 800; font-size: clamp(30px, 6vw, 44px); line-height: 1.05;
+    background: linear-gradient(120deg, var(--primary) 20%, #a06bff 60%, var(--accent-dark) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    letter-spacing: .5px;
+  }
+  .logo .owl { -webkit-text-fill-color: initial; color: initial; }
+  .tagline { color: var(--muted); font-weight: 700; font-size: clamp(14px, 3vw, 17px); margin-top: 2px; }
+  /* ---------- Topbar ---------- */
+  .topbar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; }
+  .chip {
+    font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer;
+    border: none; border-radius: var(--r-pill); padding: 9px 16px;
+    background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm);
+    transition: transform .16s var(--ease), box-shadow .16s var(--ease);
+  }
+  .chip:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .chip:active { transform: translateY(1px); }
+  .chip.on { background: var(--info); color: #fff; }
+  .chip.gray.on { background: var(--muted); }
+  /* ---------- Mission card ---------- */
+  #mission-card {
+    width: 100%; max-width: 660px;
+    background: var(--surface); border-radius: var(--r-lg);
+    box-shadow: var(--shadow-md); padding: 16px 20px; margin-bottom: 14px;
+    border-top: 6px solid var(--accent);
+    animation: rise .35s var(--ease);
+  }
+  #mission-title { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: clamp(19px, 4vw, 26px); color: var(--primary-dark); }
+  #mission-story { color: var(--ink); font-weight: 600; font-size: clamp(14px, 3.2vw, 17px); margin-top: 4px; line-height: 1.45; }
+  /* ---------- Board ---------- */
+  #board-wrap {
+    padding: 12px; border-radius: var(--r-lg);
+    background: linear-gradient(145deg, #8a5a33, #6f4525);
+    box-shadow: var(--shadow-md), inset 0 2px 0 rgba(255,255,255,.15);
+  }
+  #board {
+    display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+    width: min(92vw, 520px); height: min(92vw, 520px);
+    border-radius: 12px; overflow: hidden;
+  }
+  .cell { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: filter .15s var(--ease); }
+  .cell.light { background: var(--board-light); }
+  .cell.dark { background: var(--board-dark); }
+  .cell:hover { filter: brightness(1.06); }
+  .cell.selected.light { background: var(--board-light-sel); }
+  .cell.selected.dark { background: var(--board-dark-sel); }
+  .cell.selected { box-shadow: inset 0 0 0 4px var(--accent); }
+  .cell.lastmove { box-shadow: inset 0 0 0 999px var(--board-last); }
+  .cell .dot {
+    position: absolute; width: 28%; height: 28%; border-radius: 50%;
+    background: rgba(35, 90, 40, .35); pointer-events: none;
+    animation: pulse 1.2s var(--ease) infinite;
+  }
+  .cell .ring {
+    position: absolute; inset: 5%; border-radius: 50%;
+    border: 5px solid rgba(255, 80, 80, .75); pointer-events: none;
+  }
+  .piece { font-size: min(8.6vw, 50px); line-height: 1; pointer-events: none; transition: transform .18s var(--spring); filter: drop-shadow(0 3px 3px rgba(0,0,0,.3)); }
+  .piece.w { color: #fff; text-shadow: 0 0 2px #23213a, 1px 1px 0 #23213a, -1px -1px 0 #23213a, 1px -1px 0 #23213a, -1px 1px 0 #23213a; }
+  .piece.b { color: #23213a; }
+  .cell.selected .piece { transform: scale(1.18); }
+  @keyframes pulse { 0%,100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.15); opacity: .6; } }
+  @keyframes rise { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+  /* ---------- Controls / status ---------- */
+  #controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; max-width: 660px; }
+  .btn {
+    font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 700; font-size: 16px; cursor: pointer;
+    border: none; border-radius: var(--r-pill); padding: 11px 20px; color: #fff;
+    background: var(--primary); box-shadow: 0 4px 0 var(--primary-dark), var(--shadow-sm);
+    transition: transform .12s var(--ease), box-shadow .12s var(--ease);
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--primary-dark); }
+  .btn.green { background: var(--success); box-shadow: 0 4px 0 var(--success-dark), var(--shadow-sm); }
+  .btn.green:active { box-shadow: 0 1px 0 var(--success-dark); }
+  .btn.gray { background: #9a99ad; box-shadow: 0 4px 0 #7c7b90, var(--shadow-sm); }
+  .btn.gray:active { box-shadow: 0 1px 0 #7c7b90; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  #status { max-width: 660px; width: 100%; text-align: center; font-weight: 900; font-size: 16px; color: var(--primary-dark); margin-top: 10px; min-height: 22px; }
+  /* ---------- Coach bubble ---------- */
+  #coach {
+    width: 100%; max-width: 660px; margin-top: 14px;
+    background: var(--surface); border-radius: var(--r-lg);
+    box-shadow: var(--shadow-md); padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px;
+    animation: rise .3s var(--ease);
+  }
+  #coach-face {
+    font-size: 30px; flex-shrink: 0; width: 52px; height: 52px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(145deg, #efeaff, #ffeecb);
+    border-radius: 50%; box-shadow: var(--shadow-sm);
+  }
+  #coach-text { font-weight: 700; font-size: clamp(15px, 3.4vw, 18px); line-height: 1.4; }
+  /* ---------- Mission map ---------- */
+  #mission-map { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 660px; width: 100%; margin-top: 16px; }
+  #mission-map button {
+    font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 19px;
+    border: none; border-radius: var(--r-md); padding: 12px 0; cursor: pointer;
+    background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm);
+    transition: transform .14s var(--ease), box-shadow .14s var(--ease);
+  }
+  #mission-map button:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  #mission-map button.done { background: var(--success); color: #fff; }
+  #mission-map button.locked { background: #e4e3ee; color: #a5a4b8; box-shadow: none; }
+  #mission-map button.current { background: var(--accent); color: var(--ink); box-shadow: 0 4px 0 var(--accent-dark); }
+  /* ---------- Overlays ---------- */
+  #overlay, #promo-overlay {
+    position: fixed; inset: 0; z-index: 30;
+    background: rgba(35, 33, 58, .55); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  .hidden { display: none !important; }
+  .modal {
+    background: var(--surface); border-radius: var(--r-lg);
+    box-shadow: var(--shadow-md); max-width: 500px; padding: 28px; text-align: center;
+    animation: pop .3s var(--spring);
+  }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+  .modal h2 { font-family: "Baloo 2", sans-serif; font-size: 27px; color: var(--primary-dark); margin-bottom: 10px; }
+  .modal p { color: var(--ink); font-weight: 600; font-size: 16px; line-height: 1.5; margin-bottom: 12px; }
+  .modal .btn { font-size: 20px; padding: 13px 28px; }
+  .promo-btn { font-size: 36px; padding: 10px 16px; border: none; border-radius: var(--r-md); background: #f1effc; cursor: pointer; transition: transform .14s var(--spring), background .14s; }
+  .promo-btn:hover { transform: scale(1.12); background: #e3defc; }
+  /* ---------- Confetti ---------- */
+  .confetti { position: fixed; top: -40px; z-index: 50; pointer-events: none; font-size: 26px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); opacity: .9; } }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="logo"><span class="owl">🦉</span> Pionou</div>
+  <div class="tagline">Apprends les échecs en t'amusant, mission par mission !</div>
+</header>
+
+<div class="topbar">
+  <button id="btn-voice" class="chip on">🔊 Voix</button>
+  <button id="btn-sound" class="chip on">🔔 Sons</button>
+  <button id="btn-free" class="chip gray">🎮 Bac à sable</button>
+</div>
+
+<div id="mission-card">
+  <div id="mission-title"></div>
+  <div id="mission-story"></div>
+</div>
+
+<div id="board-wrap"><div id="board"></div></div>
+
+<div id="controls">
+  <button id="btn-replay" class="btn gray">🔁 Rejouer</button>
+  <button id="btn-listen" class="btn gray">👂 Réécouter</button>
+  <button id="btn-next" class="btn green" style="display:none">⭐ Mission suivante ▶</button>
+</div>
+<div id="status"></div>
+
+<div id="coach"><span id="coach-face">🦉</span><span id="coach-text">Bienvenue !</span></div>
+
+<div id="mission-map"></div>
+
+<div id="overlay">
+  <div class="modal">
+    <h2>🦉 Salut champion !</h2>
+    <p>Moi c'est <b>Hibou</b>, ton coach. Ensemble, on réussit <b>10 missions</b> pour apprendre à bouger les pièces — sans cours ennuyeux, promis !</p>
+    <p>👆 Clique sur une <b>pièce blanche</b>, puis sur une <b>case verte</b>. Je te guide à la voix. 🎤</p>
+    <button id="btn-start" class="btn green">C'est parti ! ▶</button>
+  </div>
+</div>
+
+<div id="promo-overlay" class="hidden">
+  <div class="modal">
+    <h2>👑 Promotion !</h2>
+    <p>Ton pion devient quelle pièce ?</p>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="promo-btn" data-t="q">♕</button>
+      <button class="promo-btn" data-t="r">♖</button>
+      <button class="promo-btn" data-t="b">♗</button>
+      <button class="promo-btn" data-t="n">♘</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+"use strict";
+
+const WHITE = { k:"♔", q:"♕", r:"♖", b:"♗", n:"♘", p:"♙" };
+const BLACK = { k:"♚", q:"♛", r:"♜", b:"♝", n:"♞", p:"♟" };
+
+const PIECE_INFO = {
+  p: "Le pion avance tout droit d'une case (deux au tout début) et mange en diagonale.",
+  r: "La tour glisse tout droit, verticalement ou horizontalement, aussi loin qu'elle veut.",
+  n: "Le cavalier saute en L : deux cases dans un sens, puis une sur le côté. Il saute par-dessus les autres !",
+  b: "Le fou glisse en diagonale, aussi loin qu'il veut.",
+  q: "La dame, c'est la super pièce : elle fait la tour ET le fou !",
+  k: "Le roi fait un petit pas dans toutes les directions. C'est la pièce la plus importante !"
+};
+
+const PRAISE = [
+  "Bravo champion ! 🌟", "Génial ! Tu apprends super vite ! 🎉", "Wow, bien joué ! 👏",
+  "Tu es un vrai petit champion ! 🏆", "Excellent ! Continue comme ça ! ⭐", "Magnifique ! 💪"
+];
+
+function emptyBoard() {
+  return Array.from({ length: 8 }, () => Array(8).fill(null));
+}
+function place(board, type, color, sq) {
+  const col = sq.charCodeAt(0) - 97;
+  const row = 8 - parseInt(sq[1], 10);
+  board[row][col] = { type, color, moved: false };
+}
+function inBoard(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+function pseudoMoves(board, r, c, forAttack) {
+  const p = board[r][c];
+  if (!p) return [];
+  const moves = [];
+  const dir = p.color === "w" ? -1 : 1;
+  const add = (tr, tc) => {
+    if (!inBoard(tr, tc)) return false;
+    const t = board[tr][tc];
+    if (!t) { moves.push([tr, tc]); return true; }
+    if (t.color !== p.color) moves.push([tr, tc]);
+    return false;
+  };
+  if (p.type === "p") {
+    if (inBoard(r + dir, c) && !board[r + dir][c]) {
+      moves.push([r + dir, c]);
+      const startRow = p.color === "w" ? 6 : 1;
+      if (r === startRow && !board[r + 2 * dir][c]) moves.push([r + 2 * dir, c]);
+    }
+    for (const dc of [-1, 1]) {
+      const tr = r + dir, tc = c + dc;
+      if (!inBoard(tr, tc)) continue;
+      const t = board[tr][tc];
+      if (t && t.color !== p.color) moves.push([tr, tc]);
+      if (forAttack) moves.push([tr, tc]);
+    }
+  } else if (p.type === "n") {
+    for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) add(r + dr, c + dc);
+  } else if (p.type === "k") {
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      if (dr || dc) add(r + dr, c + dc);
+    }
+  } else {
+    const dirs = [];
+    if (p.type === "r" || p.type === "q") dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+    if (p.type === "b" || p.type === "q") dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+    for (const [dr, dc] of dirs) {
+      let tr = r + dr, tc = c + dc;
+      while (add(tr, tc)) { tr += dr; tc += dc; }
+    }
+  }
+  return moves;
+}
+
+function isSquareAttacked(board, r, c, byColor) {
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+    const p = board[i][j];
+    if (p && p.color === byColor) {
+      if (pseudoMoves(board, i, j, true).some(([tr, tc]) => tr === r && tc === c)) return true;
+    }
+  }
+  return false;
+}
+function findKing(board, color) {
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+    const p = board[i][j];
+    if (p && p.type === "k" && p.color === color) return [i, j];
+  }
+  return null;
+}
+
+// --- Moteur d'échecs strict (bac à sable) ---
+let epSquare = null;
+function cloneBoard(b) { return b.map(row => row.map(p => (p ? { type: p.type, color: p.color, moved: p.moved } : null))); }
+function isAttacked(b, r, c, by) {
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+    const p = b[i][j];
+    if (!p || p.color !== by) continue;
+    if (p.type === "p") { const d = by === "w" ? -1 : 1; if (i + d === r && (j - 1 === c || j + 1 === c)) return true; }
+    else if (p.type === "n") { for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) if (i + dr === r && j + dc === c) return true; }
+    else if (p.type === "k") { if (Math.abs(i - r) <= 1 && Math.abs(j - c) <= 1) return true; }
+    else {
+      const dirs = [];
+      if (p.type === "r" || p.type === "q") dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+      if (p.type === "b" || p.type === "q") dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+      for (const [dr, dc] of dirs) {
+        let tr = i + dr, tc = j + dc;
+        while (inBoard(tr, tc)) {
+          if (tr === r && tc === c) return true;
+          if (b[tr][tc]) break;
+          tr += dr; tc += dc;
+        }
+      }
+    }
+  }
+  return false;
+}
+function inCheck(b, color) { const k = findKing(b, color); return k ? isAttacked(b, k[0], k[1], color === "w" ? "b" : "w") : false; }
+function legalMovesAt(b, r, c) {
+  const p = b[r][c];
+  if (!p) return [];
+  const out = [];
+  for (const [tr, tc] of pseudoMoves(b, r, c, false)) {
+    if (p.type === "p" && tc !== c && !b[tr][tc]) continue;
+    const nb = cloneBoard(b);
+    nb[tr][tc] = nb[r][c]; nb[r][c] = null;
+    if (!inCheck(nb, p.color)) out.push([tr, tc]);
+  }
+  if (p.type === "p" && epSquare) {
+    const d = p.color === "w" ? -1 : 1;
+    if (r + d === epSquare[0] && Math.abs(c - epSquare[1]) === 1) {
+      const nb = cloneBoard(b);
+      nb[epSquare[0]][epSquare[1]] = nb[r][c]; nb[r][c] = null; nb[r][epSquare[1]] = null;
+      if (!inCheck(nb, p.color)) out.push([epSquare[0], epSquare[1]]);
+    }
+  }
+  if (p.type === "k" && !p.moved && r === (p.color === "w" ? 7 : 0) && c === 4) {
+    const enemy = p.color === "w" ? "b" : "w";
+    for (const side of [1, -1]) {
+      const rookC = side === 1 ? 7 : 0;
+      const rook = b[r][rookC];
+      if (!rook || rook.type !== "r" || rook.color !== p.color || rook.moved) continue;
+      const between = side === 1 ? [5, 6] : [1, 2, 3];
+      if (between.some(cc => b[r][cc])) continue;
+      const kingPath = side === 1 ? [4, 5, 6] : [4, 3, 2];
+      if (kingPath.some(cc => isAttacked(b, r, cc, enemy))) continue;
+      out.push([r, side === 1 ? 6 : 2]);
+    }
+  }
+  return out;
+}
+function allLegalMoves(b, color) {
+  const out = [];
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const p = b[r][c];
+    if (p && p.color === color) legalMovesAt(b, r, c).forEach(t => out.push({ from: [r, c], to: t }));
+  }
+  return out;
+}
+function applyMove(b, from, to, promo) {
+  const p = b[from[0]][from[1]];
+  epSquare = null;
+  if (p.type === "p" && Math.abs(to[0] - from[0]) === 2) epSquare = [(from[0] + to[0]) / 2, from[1]];
+  if (p.type === "p" && from[1] !== to[1] && !b[to[0]][to[1]]) b[from[0]][to[1]] = null;
+  if (p.type === "k" && Math.abs(to[1] - from[1]) === 2) {
+    const row = from[0], side = to[1] === 6 ? 1 : -1;
+    const rook = b[row][side === 1 ? 7 : 0];
+    b[row][side === 1 ? 5 : 3] = rook;
+    if (rook) rook.moved = true;
+    b[row][side === 1 ? 7 : 0] = null;
+  }
+  b[to[0]][to[1]] = p;
+  b[from[0]][from[1]] = null;
+  p.moved = true;
+  if (p.type === "p" && (to[0] === 0 || to[0] === 7)) p.type = promo || "q";
+}
+
+const MISSIONS = [
+  {
+    title: "Mission 1 — Pionou se réveille 🌱",
+    story: "Fais avancer ton pion de deux cases (de e2 à e4) !",
+    intro: "Mission 1 ! Pionou le pion veut avancer. Au tout début, il peut faire un grand pas de deux cases. Amène-le en e4 !",
+    setup(b) { place(b, "p", "w", "e2"); },
+    hint: "Le pion avance tout droit, vers le haut. Clique sur e3 ou e4 !",
+    win(m) { return m.piece.type === "p" && m.to[0] === 4 && m.to[1] === 4; }
+  },
+  {
+    title: "Mission 2 — La tour file droit 🏰",
+    story: "La tour veut aller en a5. Glisse-la tout droit vers le haut !",
+    intro: "Mission 2 ! La tour glisse tout droit, verticalement ou horizontalement, aussi loin qu'elle veut. Emmène-la en a5 !",
+    setup(b) { place(b, "r", "w", "a1"); },
+    hint: "La tour monte tout droit sur la colonne a. Clique sur a5 !",
+    win(m) { return m.piece.type === "r" && m.to[0] === 3 && m.to[1] === 0; }
+  },
+  {
+    title: "Mission 3 — Le cavalier saute en L 🐴",
+    story: "Un méchant pion noir bloque la case c3. Le cavalier saute par-dessus et le mange !",
+    intro: "Mission 3 ! Le cavalier fait un saut en L : deux cases dans un sens, puis une sur le côté. Et il saute PAR-DESSUS les autres pièces ! Mange le pion noir en c3 !",
+    setup(b) { place(b, "n", "w", "b1"); place(b, "p", "b", "c3"); },
+    hint: "Le cavalier saute en L jusqu'à c3 pour manger le pion noir !",
+    win(m) { return m.piece.type === "n" && m.to[0] === 5 && m.to[1] === 2; }
+  },
+  {
+    title: "Mission 4 — Le fou glisse en diagonale ⛪",
+    story: "Le fou part de c1 et doit manger le pion noir en h6, en diagonale !",
+    intro: "Mission 4 ! Le fou glisse en diagonale. Il part de c1 et le pion noir l'attend en h6. Mange-le !",
+    setup(b) { place(b, "b", "w", "c1"); place(b, "p", "b", "h6"); },
+    hint: "Le fou avance en diagonale, case par case : d2, e3, f4, g5, puis h6 !",
+    win(m) { return m.piece.type === "b" && m.to[0] === 2 && m.to[1] === 7; }
+  },
+  {
+    title: "Mission 5 — La dame, super pièce 👑",
+    story: "La dame peut tout faire : en diagonale comme le fou, tout droit comme la tour. Mange la tour noire en h5 !",
+    intro: "Mission 5 ! La dame est la super pièce : elle avance en diagonale ET tout droit. Mange la tour noire en h5 !",
+    setup(b) { place(b, "q", "w", "d1"); place(b, "r", "b", "h5"); },
+    hint: "La dame part de d1 et glisse en diagonale jusqu'à h5 pour manger la tour !",
+    win(m) { return m.piece.type === "q" && m.to[0] === 3 && m.to[1] === 7; }
+  },
+  {
+    title: "Mission 6 — Le roi fait un petit pas 👑",
+    story: "Le roi est le plus important ! Fais-lui faire un pas pour manger le pion noir en d2.",
+    intro: "Mission 6 ! Le roi fait un petit pas dans toutes les directions. Attention, c'est la pièce la plus précieuse. Mange le pion noir en d2 avec lui !",
+    setup(b) { place(b, "k", "w", "e1"); place(b, "p", "b", "d2"); },
+    hint: "Le roi fait UN seul petit pas : de e1 jusqu'à d2 pour manger le pion !",
+    win(m) { return m.piece.type === "k" && m.to[0] === 6 && m.to[1] === 3; }
+  },
+  {
+    title: "Mission 7 — Miam, le pion mange en diagonale 🍽️",
+    story: "Deux pions noirs sont en diagonale devant ton pion. Mange celui de ton choix !",
+    intro: "Mission 7 ! Le pion avance tout droit, mais pour MANGER, il va en diagonale. Ton pion en e4 peut manger en d5 ou en f5. À toi !",
+    setup(b) { place(b, "p", "w", "e4"); place(b, "p", "b", "d5"); place(b, "p", "b", "f5"); },
+    hint: "Pour manger, le pion va en diagonale : d5 ou f5 !",
+    win(m) { return m.piece.type === "p" && m.to[0] === 3 && (m.to[1] === 3 || m.to[1] === 5); }
+  },
+  {
+    title: "Mission 8 — L'enfilade 🍢",
+    story: "Ta tour est en a1, la tour noire en a5, et le ROI noir juste derrière en a8 ! Monte et mange la tour noire : elle est clouée, le roi l'enfile !",
+    intro: "Mission 8, bravo d'être arrivé là ! Ici, la tour noire est ENFILÉE : le roi noir est juste derrière elle sur la même colonne. Monte ta tour en a5 et mange la tour noire !",
+    setup(b) { place(b, "r", "w", "a1"); place(b, "r", "b", "a5"); place(b, "k", "b", "a8"); },
+    hint: "Monte ta tour tout droit sur la colonne a jusqu'à a5 pour manger la tour noire !",
+    win(m) { return m.piece.type === "r" && m.to[0] === 3 && m.to[1] === 0; }
+  },
+  {
+    title: "Mission 9 — L'attaque à la découverte 🎁",
+    story: "Ta dame en d1 veut manger la tour noire en d8, mais ton cavalier en d3 bloque le passage. Bouge d'abord le cavalier, puis mange la tour avec la dame !",
+    intro: "Mission 9 ! Regarde : ta dame en d1 est sur la même colonne que la tour noire en d8, mais ton cavalier bloque le chemin. C'est l'ATTAQUE À LA DÉCOUVERTE : bouge le cavalier, la dame découvre son attaque, puis mange la tour !",
+    setup(b) { place(b, "q", "w", "d1"); place(b, "n", "w", "d3"); place(b, "r", "b", "d8"); },
+    hint: "D'abord bouge le cavalier hors de la colonne d (il bloque la dame), puis la dame mange la tour en d8 !",
+    win(m) { return m.piece.type === "q" && m.to[0] === 0 && m.to[1] === 3; }
+  },
+  {
+    title: "Mission 10 — Échec au roi ! 👑⚔️",
+    story: "Le roi noir est en a8, un pion noir bloque ta tour en a4. Mange le pion : ta tour enfilera le roi, c'est ÉCHEC !",
+    intro: "Dernière mission, champion ! Le roi noir se cache en a8. Ta tour en a1 veut lui faire échec, mais un pion noir bloque en a4. Mange ce pion : la tour enfilera le roi noir. ÉCHEC !",
+    setup(b) { place(b, "r", "w", "a1"); place(b, "p", "b", "a4"); place(b, "k", "b", "a8"); },
+    hint: "Monte ta tour sur la colonne a et mange le pion en a4 : le roi noir en a8 sera échec !",
+    win(m, board) {
+      const k = findKing(board, "b");
+      return k ? isSquareAttacked(board, k[0], k[1], "w") : false;
+    }
+  }
+];
+
+let voiceOn = true, soundOn = true;
+let missionIndex = 0, mode = "mission";
+let board, selected = null, legal = [], lastMove = null, missionWon = false, attempts = 0, discovered = false;
+let maxUnlocked = parseInt(localStorage.getItem("pionou_unlocked") || "0", 10);
+let done = JSON.parse(localStorage.getItem("pionou_done") || "[]");
+
+const boardEl = document.getElementById("board");
+const coachText = document.getElementById("coach-text");
+const coachFace = document.getElementById("coach-face");
+
+let currentAudio = null;
+function synthSay(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "fr-FR";
+  u.rate = 0.92; u.pitch = 1.1;
+  const v = window.speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith("fr"));
+  if (v) u.voice = v;
+  window.speechSynthesis.speak(u);
+}
+function speak(key, text) {
+  if (!voiceOn) return Promise.resolve();
+  if (currentAudio) { try { currentAudio.pause(); } catch (e) {} currentAudio = null; }
+  if (key && typeof Audio !== "undefined") {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    return new Promise((resolve) => {
+      const a = new Audio("voix/" + key + ".mp3");
+      currentAudio = a;
+      a.onended = () => resolve();
+      a.onerror = () => { synthSay(text); resolve(); };
+      const p = a.play();
+      if (p && p.catch) p.catch(() => { synthSay(text); resolve(); });
+    });
+  }
+  synthSay(text);
+  return Promise.resolve();
+}
+if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+
+let audioCtx = null;
+function tone(freq, dur, delay, type) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.18, audioCtx.currentTime + delay);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(audioCtx.currentTime + delay); o.stop(audioCtx.currentTime + delay + dur);
+  } catch (e) {}
+}
+function sfxMove() { tone(520, 0.12, 0); tone(700, 0.1, 0.08); }
+function sfxBad() { tone(180, 0.25, 0, "square"); }
+function sfxWin() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, i * 0.14)); }
+
+function say(text, face, key) {
+  coachText.textContent = text;
+  coachFace.textContent = face || "🦉";
+  return speak(key, text);
+}
+
+function render() {
+  boardEl.innerHTML = "";
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const cell = document.createElement("div");
+    cell.className = "cell " + ((r + c) % 2 === 0 ? "light" : "dark");
+    if (selected && selected[0] === r && selected[1] === c) cell.classList.add("selected");
+    if (lastMove && ((lastMove.from[0] === r && lastMove.from[1] === c) || (lastMove.to[0] === r && lastMove.to[1] === c))) cell.classList.add("lastmove");
+    const p = board[r][c];
+    if (p) {
+      const s = document.createElement("span");
+      s.className = "piece " + p.color;
+      s.textContent = p.color === "w" ? WHITE[p.type] : BLACK[p.type];
+      cell.appendChild(s);
+    }
+    if (selected && legal.some(([tr, tc]) => tr === r && tc === c)) {
+      const t = board[r][c];
+      cell.appendChild(Object.assign(document.createElement("div"), { className: t ? "ring" : "dot" }));
+    }
+    cell.addEventListener("click", () => onCell(r, c));
+    boardEl.appendChild(cell);
+  }
+}
+
+function onCell(r, c) {
+  if (missionWon && mode === "mission") return;
+  const p = board[r][c];
+  if (selected && legal.some(([tr, tc]) => tr === r && tc === c)) { doMove(selected, [r, c]); return; }
+  if (p && p.color === "w") {
+    selected = [r, c];
+    legal = mode === "free" ? legalMovesAt(board, r, c) : pseudoMoves(board, r, c, false);
+    render();
+    if (mode === "mission" && !missionWon) {
+      const key = "said_" + missionIndex + "_" + p.type;
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, "1");
+        say(PIECE_INFO[p.type], "🤓", "piece_" + p.type);
+      }
+    }
+  } else {
+    selected = null; legal = []; render();
+  }
+}
+
+let pendingPromo = null;
+function doMove(from, to) {
+  const piece = board[from[0]][from[1]];
+  const captured = board[to[0]][to[1]];
+  lastMove = { from, to };
+  selected = null; legal = [];
+
+  if (mode === "free") {
+    if (piece.type === "p" && (to[0] === 0 || to[0] === 7)) {
+      pendingPromo = { from, to };
+      document.getElementById("promo-overlay").classList.remove("hidden");
+      return;
+    }
+    applyMove(board, from, to, "q");
+    sfxMove();
+    render();
+    updateStatus();
+    if (!gameOver) setTimeout(blackMove, 450);
+    return;
+  }
+
+  applyMove(board, from, to, "q");
+  sfxMove();
+  render();
+
+  const m = { piece, from, to, captured };
+  if (MISSIONS[missionIndex].win(m, board)) {
+    missionWon = true;
+    sfxWin();
+    const pi = Math.floor(Math.random() * PRAISE.length);
+    say(PRAISE[pi] + " Tu as réussi la mission " + (missionIndex + 1) + " !", "🎉")
+      .then(() => speak("praise_" + pi, PRAISE[pi]))
+      .then(() => speak("win_" + missionIndex, "Tu as réussi la mission " + (missionIndex + 1) + " !"));
+    document.getElementById("btn-next").style.display = "inline-block";
+    if (!done.includes(missionIndex)) done.push(missionIndex);
+    maxUnlocked = Math.max(maxUnlocked, Math.min(missionIndex + 1, MISSIONS.length - 1));
+    localStorage.setItem("pionou_done", JSON.stringify(done));
+    localStorage.setItem("pionou_unlocked", String(maxUnlocked));
+    renderMap();
+    if (missionIndex === MISSIONS.length - 1) {
+      setTimeout(() => say("WOW ! Tu as fini TOUTES les missions ! Tu es un vrai champion des échecs ! Essaie le bac à sable maintenant ! 🏆", "👑", "win_all"), 4500);
+    }
+  } else {
+    attempts++;
+    if (attempts >= 2) {
+      say(MISSIONS[missionIndex].hint, "💡", "hint_" + missionIndex);
+      attempts = 0;
+    } else {
+      say(captured ? "Miam, bien mangé ! Mais ce n'est pas encore la fin de la mission. Réfléchis encore ! 😊" : "Hmm, essaie encore ! Regarde bien où tu peux aller. 🙂", "🤔", captured ? "captured" : "retry");
+      sfxBad();
+    }
+  }
+}
+
+function loadMission(i) {
+  missionIndex = i; mode = "mission";
+  board = emptyBoard();
+  MISSIONS[i].setup(board);
+  epSquare = null; gameOver = false;
+  selected = null; legal = []; lastMove = null; missionWon = false; attempts = 0; discovered = false;
+  updateStatus();
+  document.getElementById("mission-title").textContent = MISSIONS[i].title;
+  document.getElementById("mission-story").textContent = MISSIONS[i].story;
+  document.getElementById("btn-next").style.display = "none";
+  say(MISSIONS[i].intro, "🦉", "intro_" + i);
+  render(); renderMap();
+}
+
+function renderMap() {
+  const map = document.getElementById("mission-map");
+  map.innerHTML = "";
+  MISSIONS.forEach((m, i) => {
+    const b = document.createElement("button");
+    b.textContent = done.includes(i) ? "⭐" : (i <= maxUnlocked ? (i + 1) : "🔒");
+    b.className = done.includes(i) ? "done" : (i <= maxUnlocked ? (i === missionIndex && mode === "mission" ? "current" : "") : "locked");
+    b.title = m.title;
+    b.addEventListener("click", () => { if (i <= maxUnlocked) loadMission(i); });
+    map.appendChild(b);
+  });
+}
+
+function startFree() {
+  mode = "free";
+  board = emptyBoard();
+  const back = ["r","n","b","q","k","b","n","r"];
+  for (let c = 0; c < 8; c++) { place(board, back[c], "b", String.fromCharCode(97 + c) + "8"); place(board, "p", "b", String.fromCharCode(97 + c) + "7"); }
+  for (let c = 0; c < 8; c++) { place(board, back[c], "w", String.fromCharCode(97 + c) + "1"); place(board, "p", "w", String.fromCharCode(97 + c) + "2"); }
+  epSquare = null; gameOver = false;
+  selected = null; legal = []; lastMove = null; missionWon = false;
+  document.getElementById("mission-title").textContent = "🎮 Bac à sable";
+  document.getElementById("mission-story").textContent = "Règles officielles : échec, échec et mat, roque, prise en passant et promotion. Joue les blancs !";
+  document.getElementById("btn-next").style.display = "none";
+  say("Bienvenue dans le bac à sable ! Tu joues les blancs. Clique sur une pièce, puis sur une case verte. Bonne partie !", "🎮", "free_intro");
+  render(); renderMap(); updateStatus();
+}
+
+let gameOver = false;
+function updateStatus() {
+  const el = document.getElementById("status");
+  if (mode !== "free") { el.textContent = ""; return; }
+  const wm = allLegalMoves(board, "w").length;
+  const bm = allLegalMoves(board, "b").length;
+  if (inCheck(board, "w") && wm === 0) { gameOver = true; el.textContent = "Échec et mat ! Partie perdue… 😢"; say("Échec et mat, partie perdue. On réessaie ?", "😢", "free_lose"); setTimeout(startFree, 3500); }
+  else if (wm === 0) { gameOver = true; el.textContent = "Pat ! Partie nulle 🤝"; say("Pat ! Partie nulle, bravo !", "🤝", "free_win"); }
+  else if (inCheck(board, "b") && bm === 0) { gameOver = true; el.textContent = "Échec et mat ! Tu as gagné ! 🏆"; sfxWin(); say("Échec et mat ! Tu as gagné, bravo !", "🏆", "free_win"); }
+  else if (bm === 0) { gameOver = true; el.textContent = "Pat ! Partie nulle 🤝"; say("Pat ! Partie nulle, bravo !", "🤝", "free_win"); }
+  else if (inCheck(board, "b")) el.textContent = "⚔️ Échec au roi noir !";
+  else if (inCheck(board, "w")) el.textContent = "🛡️ Ton roi est en échec !";
+  else el.textContent = "À toi de jouer, les blancs !";
+}
+
+function blackMove() {
+  if (gameOver) return;
+  const moves = allLegalMoves(board, "b");
+  if (!moves.length) { updateStatus(); return; }
+  const caps = moves.filter(m => board[m.to[0]][m.to[1]]);
+  const pool = caps.length && Math.random() < 0.8 ? caps : moves;
+  const mv = pool[Math.floor(Math.random() * pool.length)];
+  applyMove(board, mv.from, mv.to, "q");
+  lastMove = mv;
+  sfxMove();
+  render();
+  updateStatus();
+}
+
+document.getElementById("btn-start").addEventListener("click", () => {
+  document.getElementById("overlay").classList.add("hidden");
+  loadMission(Math.min(maxUnlocked, MISSIONS.length - 1));
+});
+document.getElementById("btn-next").addEventListener("click", () => {
+  if (missionIndex < MISSIONS.length - 1) loadMission(missionIndex + 1);
+});
+document.getElementById("btn-replay").addEventListener("click", () => { mode === "free" ? startFree() : loadMission(missionIndex); });
+document.getElementById("btn-listen").addEventListener("click", () => {
+  if (mode === "free") say("Bienvenue dans le bac à sable ! Tu joues les blancs. Clique sur une pièce, puis sur une case verte. Bonne partie !", "🎮", "free_intro");
+  else say(MISSIONS[missionIndex].intro, "🦉", "intro_" + missionIndex);
+});
+document.getElementById("btn-free").addEventListener("click", startFree);
+document.querySelectorAll(".promo-btn").forEach(b => b.addEventListener("click", () => {
+  document.getElementById("promo-overlay").classList.add("hidden");
+  if (!pendingPromo) return;
+  const { from, to } = pendingPromo;
+  pendingPromo = null;
+  applyMove(board, from, to, b.dataset.t);
+  sfxMove(); render(); updateStatus();
+  if (!gameOver) setTimeout(blackMove, 450);
+}));
+document.getElementById("btn-voice").addEventListener("click", function () {
+  voiceOn = !voiceOn;
+  this.textContent = voiceOn ? "🔊 Voix : oui" : "🔇 Voix : non";
+  if (!voiceOn) {
+    if (currentAudio) { try { currentAudio.pause(); } catch (e) {} currentAudio = null; }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+});
+document.getElementById("btn-sound").addEventListener("click", function () {
+  soundOn = !soundOn;
+  this.textContent = soundOn ? "🔔 Sons : oui" : "🔕 Sons : non";
+});
+
+renderMap();
+
+</script>
+<script>
+(function () {
+  const origSay = window.say;
+  window.say = function (text, face, key) {
+    if (face === "🎉" || face === "🏆" || face === "👑") confetti();
+    return origSay.call(this, text, face, key);
+  };
+  function confetti() {
+    const emo = ["⭐", "🎉", "✨", "🏆", "💜"];
+    for (let i = 0; i < 26; i++) {
+      const s = document.createElement("span");
+      s.className = "confetti";
+      s.textContent = emo[Math.floor(Math.random() * emo.length)];
+      s.style.left = Math.random() * 100 + "vw";
+      s.style.animationDuration = 1.2 + Math.random() * 1.2 + "s";
+      s.style.animationDelay = Math.random() * 0.4 + "s";
+      s.style.fontSize = 18 + Math.random() * 22 + "px";
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 3400);
+    }
+  }
+})();
+</script>
+</body>
+</html>

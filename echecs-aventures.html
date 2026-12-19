@@ -76,6 +76,7 @@
     display: flex; align-items: center; justify-content: center; z-index: 10; padding: 16px;
   }
   #overlay.hidden { display: none; }
+  .hidden { display: none !important; }
   #overlay-card {
     background: #fffdf5; border-radius: 24px; border: 6px solid #ff9f43;
     max-width: 520px; padding: 26px; text-align: center;
@@ -106,6 +107,19 @@
   <button id="btn-replay" class="gray">🔁 Rejouer</button>
   <button id="btn-listen" class="gray">👂 Réécouter</button>
   <button id="btn-next" class="green" style="display:none">⭐ Mission suivante ▶</button>
+</div>
+<div id="status" style="max-width:640px;width:100%;text-align:center;font-weight:bold;color:#5a3d1e;margin-top:8px;min-height:22px"></div>
+
+<div id="promo-overlay" class="hidden" style="position:fixed;inset:0;background:rgba(30,60,90,.6);display:flex;align-items:center;justify-content:center;z-index:20">
+  <div style="background:#fffdf5;border-radius:20px;border:5px solid #ff9f43;padding:20px;text-align:center">
+    <div style="font-size:18px;font-weight:bold;color:#5a3d1e;margin-bottom:12px">Ton pion devient quelle pièce ? 👑</div>
+    <div style="display:flex;gap:10px">
+      <button class="promo-btn" data-t="q" style="font-size:34px;padding:8px 14px">♕</button>
+      <button class="promo-btn" data-t="r" style="font-size:34px;padding:8px 14px">♖</button>
+      <button class="promo-btn" data-t="b" style="font-size:34px;padding:8px 14px">♗</button>
+      <button class="promo-btn" data-t="n" style="font-size:34px;padding:8px 14px">♘</button>
+    </div>
+  </div>
 </div>
 
 <div id="coach"><span id="coach-face">🦉</span><span id="coach-text">Bienvenue !</span></div>
@@ -147,7 +161,7 @@ function emptyBoard() {
 function place(board, type, color, sq) {
   const col = sq.charCodeAt(0) - 97;
   const row = 8 - parseInt(sq[1], 10);
-  board[row][col] = { type, color };
+  board[row][col] = { type, color, moved: false };
 }
 function inBoard(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
 
@@ -209,6 +223,92 @@ function findKing(board, color) {
     if (p && p.type === "k" && p.color === color) return [i, j];
   }
   return null;
+}
+
+// --- Moteur d'échecs strict (bac à sable) ---
+let epSquare = null;
+function cloneBoard(b) { return b.map(row => row.map(p => (p ? { type: p.type, color: p.color, moved: p.moved } : null))); }
+function isAttacked(b, r, c, by) {
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+    const p = b[i][j];
+    if (!p || p.color !== by) continue;
+    if (p.type === "p") { const d = by === "w" ? -1 : 1; if (i + d === r && (j - 1 === c || j + 1 === c)) return true; }
+    else if (p.type === "n") { for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) if (i + dr === r && j + dc === c) return true; }
+    else if (p.type === "k") { if (Math.abs(i - r) <= 1 && Math.abs(j - c) <= 1) return true; }
+    else {
+      const dirs = [];
+      if (p.type === "r" || p.type === "q") dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+      if (p.type === "b" || p.type === "q") dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+      for (const [dr, dc] of dirs) {
+        let tr = i + dr, tc = j + dc;
+        while (inBoard(tr, tc)) {
+          if (tr === r && tc === c) return true;
+          if (b[tr][tc]) break;
+          tr += dr; tc += dc;
+        }
+      }
+    }
+  }
+  return false;
+}
+function inCheck(b, color) { const k = findKing(b, color); return k ? isAttacked(b, k[0], k[1], color === "w" ? "b" : "w") : false; }
+function legalMovesAt(b, r, c) {
+  const p = b[r][c];
+  if (!p) return [];
+  const out = [];
+  for (const [tr, tc] of pseudoMoves(b, r, c, false)) {
+    if (p.type === "p" && tc !== c && !b[tr][tc]) continue;
+    const nb = cloneBoard(b);
+    nb[tr][tc] = nb[r][c]; nb[r][c] = null;
+    if (!inCheck(nb, p.color)) out.push([tr, tc]);
+  }
+  if (p.type === "p" && epSquare) {
+    const d = p.color === "w" ? -1 : 1;
+    if (r + d === epSquare[0] && Math.abs(c - epSquare[1]) === 1) {
+      const nb = cloneBoard(b);
+      nb[epSquare[0]][epSquare[1]] = nb[r][c]; nb[r][c] = null; nb[r][epSquare[1]] = null;
+      if (!inCheck(nb, p.color)) out.push([epSquare[0], epSquare[1]]);
+    }
+  }
+  if (p.type === "k" && !p.moved && r === (p.color === "w" ? 7 : 0) && c === 4) {
+    const enemy = p.color === "w" ? "b" : "w";
+    for (const side of [1, -1]) {
+      const rookC = side === 1 ? 7 : 0;
+      const rook = b[r][rookC];
+      if (!rook || rook.type !== "r" || rook.color !== p.color || rook.moved) continue;
+      const between = side === 1 ? [5, 6] : [1, 2, 3];
+      if (between.some(cc => b[r][cc])) continue;
+      const kingPath = side === 1 ? [4, 5, 6] : [4, 3, 2];
+      if (kingPath.some(cc => isAttacked(b, r, cc, enemy))) continue;
+      out.push([r, side === 1 ? 6 : 2]);
+    }
+  }
+  return out;
+}
+function allLegalMoves(b, color) {
+  const out = [];
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const p = b[r][c];
+    if (p && p.color === color) legalMovesAt(b, r, c).forEach(t => out.push({ from: [r, c], to: t }));
+  }
+  return out;
+}
+function applyMove(b, from, to, promo) {
+  const p = b[from[0]][from[1]];
+  epSquare = null;
+  if (p.type === "p" && Math.abs(to[0] - from[0]) === 2) epSquare = [(from[0] + to[0]) / 2, from[1]];
+  if (p.type === "p" && from[1] !== to[1] && !b[to[0]][to[1]]) b[from[0]][to[1]] = null;
+  if (p.type === "k" && Math.abs(to[1] - from[1]) === 2) {
+    const row = from[0], side = to[1] === 6 ? 1 : -1;
+    const rook = b[row][side === 1 ? 7 : 0];
+    b[row][side === 1 ? 5 : 3] = rook;
+    if (rook) rook.moved = true;
+    b[row][side === 1 ? 7 : 0] = null;
+  }
+  b[to[0]][to[1]] = p;
+  b[from[0]][from[1]] = null;
+  p.moved = true;
+  if (p.type === "p" && (to[0] === 0 || to[0] === 7)) p.type = promo || "q";
 }
 
 const MISSIONS = [
@@ -389,7 +489,7 @@ function onCell(r, c) {
   if (selected && legal.some(([tr, tc]) => tr === r && tc === c)) { doMove(selected, [r, c]); return; }
   if (p && p.color === "w") {
     selected = [r, c];
-    legal = pseudoMoves(board, r, c, false);
+    legal = mode === "free" ? legalMovesAt(board, r, c) : pseudoMoves(board, r, c, false);
     render();
     if (mode === "mission" && !missionWon) {
       const key = "said_" + missionIndex + "_" + p.type;
@@ -403,17 +503,30 @@ function onCell(r, c) {
   }
 }
 
+let pendingPromo = null;
 function doMove(from, to) {
   const piece = board[from[0]][from[1]];
   const captured = board[to[0]][to[1]];
-  board[to[0]][to[1]] = piece;
-  board[from[0]][from[1]] = null;
   lastMove = { from, to };
   selected = null; legal = [];
+
+  if (mode === "free") {
+    if (piece.type === "p" && (to[0] === 0 || to[0] === 7)) {
+      pendingPromo = { from, to };
+      document.getElementById("promo-overlay").classList.remove("hidden");
+      return;
+    }
+    applyMove(board, from, to, "q");
+    sfxMove();
+    render();
+    updateStatus();
+    if (!gameOver) setTimeout(blackMove, 450);
+    return;
+  }
+
+  applyMove(board, from, to, "q");
   sfxMove();
   render();
-
-  if (mode === "free") { freeBlackMove(); return; }
 
   const m = { piece, from, to, captured };
   if (MISSIONS[missionIndex].win(m, board)) {
@@ -448,7 +561,9 @@ function loadMission(i) {
   missionIndex = i; mode = "mission";
   board = emptyBoard();
   MISSIONS[i].setup(board);
+  epSquare = null; gameOver = false;
   selected = null; legal = []; lastMove = null; missionWon = false; attempts = 0; discovered = false;
+  updateStatus();
   document.getElementById("mission-title").textContent = MISSIONS[i].title;
   document.getElementById("mission-story").textContent = MISSIONS[i].story;
   document.getElementById("btn-next").style.display = "none";
@@ -475,34 +590,42 @@ function startFree() {
   const back = ["r","n","b","q","k","b","n","r"];
   for (let c = 0; c < 8; c++) { place(board, back[c], "b", String.fromCharCode(97 + c) + "8"); place(board, "p", "b", String.fromCharCode(97 + c) + "7"); }
   for (let c = 0; c < 8; c++) { place(board, back[c], "w", String.fromCharCode(97 + c) + "1"); place(board, "p", "w", String.fromCharCode(97 + c) + "2"); }
+  epSquare = null; gameOver = false;
   selected = null; legal = []; lastMove = null; missionWon = false;
   document.getElementById("mission-title").textContent = "🎮 Bac à sable";
-  document.getElementById("mission-story").textContent = "Ici tu fais ce que tu veux ! Joue les blancs, l'ordinateur joue les noirs.";
+  document.getElementById("mission-story").textContent = "Règles officielles : échec, échec et mat, roque, prise en passant et promotion. Joue les blancs !";
   document.getElementById("btn-next").style.display = "none";
   say("Bienvenue dans le bac à sable ! Tu joues les blancs. Clique sur une pièce, puis sur une case verte. Bonne partie !", "🎮", "free_intro");
-  render(); renderMap();
+  render(); renderMap(); updateStatus();
 }
 
-function freeBlackMove() {
-  const moves = [];
-  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-    const p = board[r][c];
-    if (p && p.color === "b") pseudoMoves(board, r, c, false).forEach(t => moves.push({ from: [r, c], to: t }));
-  }
-  if (!moves.length) return;
-  const mv = moves[Math.floor(Math.random() * moves.length)];
-  const piece = board[mv.from[0]][mv.from[1]];
-  const captured = board[mv.to[0]][mv.to[1]];
-  board[mv.to[0]][mv.to[1]] = piece;
-  board[mv.from[0]][mv.from[1]] = null;
+let gameOver = false;
+function updateStatus() {
+  const el = document.getElementById("status");
+  if (mode !== "free") { el.textContent = ""; return; }
+  const wm = allLegalMoves(board, "w").length;
+  const bm = allLegalMoves(board, "b").length;
+  if (inCheck(board, "w") && wm === 0) { gameOver = true; el.textContent = "Échec et mat ! Partie perdue… 😢"; say("Échec et mat, partie perdue. On réessaie ?", "😢", "free_lose"); setTimeout(startFree, 3500); }
+  else if (wm === 0) { gameOver = true; el.textContent = "Pat ! Partie nulle 🤝"; say("Pat ! Partie nulle, bravo !", "🤝", "free_win"); }
+  else if (inCheck(board, "b") && bm === 0) { gameOver = true; el.textContent = "Échec et mat ! Tu as gagné ! 🏆"; sfxWin(); say("Échec et mat ! Tu as gagné, bravo !", "🏆", "free_win"); }
+  else if (bm === 0) { gameOver = true; el.textContent = "Pat ! Partie nulle 🤝"; say("Pat ! Partie nulle, bravo !", "🤝", "free_win"); }
+  else if (inCheck(board, "b")) el.textContent = "⚔️ Échec au roi noir !";
+  else if (inCheck(board, "w")) el.textContent = "🛡️ Ton roi est en échec !";
+  else el.textContent = "À toi de jouer, les blancs !";
+}
+
+function blackMove() {
+  if (gameOver) return;
+  const moves = allLegalMoves(board, "b");
+  if (!moves.length) { updateStatus(); return; }
+  const caps = moves.filter(m => board[m.to[0]][m.to[1]]);
+  const pool = caps.length && Math.random() < 0.8 ? caps : moves;
+  const mv = pool[Math.floor(Math.random() * pool.length)];
+  applyMove(board, mv.from, mv.to, "q");
   lastMove = mv;
+  sfxMove();
   render();
-  if (captured && captured.type === "k") {
-    say("Oh non, ton roi s'est fait attraper ! On réessaie ? 💙", "😢", "free_lose");
-    setTimeout(startFree, 2500);
-  } else if (findKing(board, "b") === null) {
-    say("Tu as attrapé le roi noir, bravo ! 🎉", "🏆", "free_win");
-  }
+  updateStatus();
 }
 
 document.getElementById("btn-start").addEventListener("click", () => {
@@ -518,6 +641,15 @@ document.getElementById("btn-listen").addEventListener("click", () => {
   else say(MISSIONS[missionIndex].intro, "🦉", "intro_" + missionIndex);
 });
 document.getElementById("btn-free").addEventListener("click", startFree);
+document.querySelectorAll(".promo-btn").forEach(b => b.addEventListener("click", () => {
+  document.getElementById("promo-overlay").classList.add("hidden");
+  if (!pendingPromo) return;
+  const { from, to } = pendingPromo;
+  pendingPromo = null;
+  applyMove(board, from, to, b.dataset.t);
+  sfxMove(); render(); updateStatus();
+  if (!gameOver) setTimeout(blackMove, 450);
+}));
 document.getElementById("btn-voice").addEventListener("click", function () {
   voiceOn = !voiceOn;
   this.textContent = voiceOn ? "🔊 Voix : oui" : "🔇 Voix : non";
