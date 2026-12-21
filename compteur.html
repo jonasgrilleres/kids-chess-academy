@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🚗 Le compteur de Pionou — compteur kilométrique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #23213a;
+    --panel: #1b1e2e;
+    --panel-2: #14161f;
+    --amber: #ffb020;
+    --amber-glow: rgba(255, 176, 32, .55);
+    --primary: #6c5ce7;
+    --primary-dark: #5847d6;
+    --success: #2fbf71;
+    --success-dark: #219a5b;
+    --danger: #ff6b6b;
+    --danger-dark: #d94f4f;
+    --muted: #9a99ad;
+    --dh: clamp(54px, 11vw, 92px);
+    --spring: cubic-bezier(.34,1.4,.5,1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Nunito", "Baloo 2", sans-serif;
+    color: #f2f1fa;
+    background:
+      radial-gradient(900px 500px at 80% -10%, rgba(108, 92, 231, .35) 0%, transparent 55%),
+      radial-gradient(700px 400px at -10% 110%, rgba(255, 176, 32, .18) 0%, transparent 55%),
+      linear-gradient(180deg, #171a28 0%, #0f1118 100%);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 22px 14px 44px;
+    user-select: none;
+  }
+  h1 {
+    font-family: "Baloo 2", sans-serif; font-weight: 800;
+    font-size: clamp(26px, 5.5vw, 40px); text-align: center;
+    background: linear-gradient(120deg, #ffd76e, #ffb020 45%, #a78bfa);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .subtitle { color: var(--muted); font-weight: 700; margin: 4px 0 20px; text-align: center; font-size: clamp(14px, 3vw, 17px); }
+
+  /* --- Tableau de bord --- */
+  .dash {
+    position: relative;
+    background: linear-gradient(160deg, var(--panel) 0%, var(--panel-2) 100%);
+    border-radius: 28px;
+    padding: 26px clamp(14px, 3vw, 34px) 18px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.07), inset 0 -6px 14px rgba(0,0,0,.45);
+    border: 1px solid rgba(255,255,255,.06);
+  }
+  .screw { position: absolute; width: 14px; height: 14px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #6a6f85, #2a2d3d 70%);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.8); }
+  .screw::after { content: ""; position: absolute; left: 1px; right: 1px; top: 6px; height: 2px; background: rgba(0,0,0,.55); transform: rotate(38deg); }
+  .screw.tl { top: 10px; left: 10px; } .screw.tr { top: 10px; right: 10px; }
+  .screw.bl { bottom: 10px; left: 10px; } .screw.br { bottom: 10px; right: 10px; }
+
+  .odometer {
+    display: flex; gap: clamp(4px, 1vw, 8px);
+    background: #05060a;
+    padding: 12px clamp(8px, 1.6vw, 14px);
+    border-radius: 14px;
+    box-shadow: inset 0 4px 14px rgba(0,0,0,.9), inset 0 -2px 6px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.05);
+  }
+  .wheel-box { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .wheel {
+    height: var(--dh); width: calc(var(--dh) * .72);
+    overflow: hidden; border-radius: 8px;
+    background: linear-gradient(180deg, #000 0%, #101218 18%, #1d2029 50%, #101218 82%, #000 100%);
+    box-shadow: inset 0 6px 10px rgba(0,0,0,.85), inset 0 -6px 10px rgba(0,0,0,.85);
+    position: relative;
+  }
+  .wheel::before, .wheel::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 3px; z-index: 2; background: rgba(255,255,255,.09);
+  }
+  .wheel::before { top: calc(50% - var(--dh)/2 - 1px); }
+  .wheel::after { bottom: calc(50% - var(--dh)/2 - 1px); }
+  .strip { display: flex; flex-direction: column; transition: transform .55s var(--spring); will-change: transform; }
+  .digit {
+    height: var(--dh); width: calc(var(--dh) * .72);
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Baloo 2", monospace; font-weight: 800;
+    font-size: calc(var(--dh) * .62);
+    color: var(--amber);
+    text-shadow: 0 0 12px var(--amber-glow), 0 0 34px rgba(255,176,32,.25);
+    font-variant-numeric: tabular-nums;
+  }
+  .wheel-label { font-size: clamp(9px, 1.8vw, 12px); font-weight: 800; color: var(--muted); letter-spacing: .4px; text-transform: uppercase; }
+  .wheel-label.hot { color: var(--amber); text-shadow: 0 0 8px var(--amber-glow); }
+
+  .readout { text-align: center; margin-top: 14px; font-weight: 900; color: #fff; font-size: clamp(15px, 3vw, 19px); min-height: 24px; }
+
+  /* --- Contrôles --- */
+  .controls { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center; margin-top: 22px; max-width: 720px; }
+  .btn {
+    font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: clamp(18px, 3.6vw, 24px);
+    border: none; border-radius: 999px; padding: 14px 26px; cursor: pointer; color: #fff;
+    transition: transform .12s cubic-bezier(.22,.9,.3,1), box-shadow .12s, filter .12s;
+    touch-action: none;
+  }
+  .btn:active { transform: translateY(3px); }
+  .btn.plus { background: var(--success); box-shadow: 0 5px 0 var(--success-dark), 0 10px 22px rgba(47,191,113,.35); }
+  .btn.plus:active { box-shadow: 0 1px 0 var(--success-dark); }
+  .btn.minus { background: var(--danger); box-shadow: 0 5px 0 var(--danger-dark), 0 10px 22px rgba(255,107,107,.3); }
+  .btn.minus:active { box-shadow: 0 1px 0 var(--danger-dark); }
+  .btn.go { background: var(--primary); box-shadow: 0 5px 0 var(--primary-dark), 0 10px 22px rgba(108,92,231,.4); font-size: clamp(15px, 3vw, 19px); padding: 12px 22px; }
+  .btn.go:active { box-shadow: 0 1px 0 var(--primary-dark); }
+  .btn.stop { background: #9a99ad; box-shadow: 0 5px 0 #7c7b90; font-size: clamp(15px, 3vw, 19px); padding: 12px 22px; }
+  .btn.stop:active { box-shadow: 0 1px 0 #7c7b90; }
+  .btn:disabled { filter: grayscale(.6); opacity: .5; cursor: default; }
+
+  .target-row { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+  .target-row label { font-weight: 800; color: var(--muted); font-size: 15px; }
+  #target-input {
+    font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 20px; text-align: center;
+    width: 150px; padding: 10px 12px; border-radius: 14px; border: 2px solid #3a3d52;
+    background: #0d0f16; color: var(--amber); outline: none;
+    font-variant-numeric: tabular-nums;
+  }
+  #target-input:focus { border-color: var(--amber); box-shadow: 0 0 0 4px rgba(255,176,32,.18); }
+  .speed-row { display: flex; align-items: center; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+  .speed-row label { font-weight: 800; color: var(--muted); font-size: 15px; }
+  #speed { width: min(220px, 60vw); accent-color: var(--amber); height: 28px; }
+  .speed-emoji { font-size: 20px; }
+  .hint { margin-top: 20px; max-width: 560px; text-align: center; color: var(--muted); font-weight: 700; font-size: 14.5px; line-height: 1.5; }
+  .flash { animation: flash .5s ease; }
+  @keyframes flash { 0% { color: var(--amber); text-shadow: 0 0 18px var(--amber-glow); } 100% { color: #fff; text-shadow: none; } }
+  .confetti { position: fixed; top: -40px; z-index: 50; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); opacity: .9; } }
+</style>
+</head>
+<body>
+
+<h1>🚗 Le compteur de Pionou</h1>
+<p class="subtitle">Regarde bien : quand une roue passe de 9 à 0, la roue d'à côté avance d'un cran ! C'est comme ça que les chiffres changent.</p>
+
+<div class="dash">
+  <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+  <div class="odometer" id="odometer"></div>
+  <div class="readout" id="readout">0</div>
+</div>
+
+<div class="controls">
+  <button class="btn minus" id="btn-minus" aria-label="Diminuer">−</button>
+  <button class="btn plus" id="btn-plus" aria-label="Augmenter">＋</button>
+</div>
+
+<div class="target-row">
+  <label for="target-input">🎯 Objectif :</label>
+  <input id="target-input" type="number" min="0" max="999999" value="100" inputmode="numeric">
+  <button class="btn go" id="btn-go">Y aller ! ▶</button>
+  <button class="btn stop" id="btn-stop" disabled>⏹ Stop</button>
+</div>
+<div class="speed-row">
+  <span class="speed-emoji">🐢</span>
+  <input type="range" id="speed" min="1" max="10" value="5" aria-label="Vitesse">
+  <span class="speed-emoji">🐇</span>
+  <label for="speed">Vitesse vers l'objectif</label>
+</div>
+
+<p class="hint">💡 Essaie avec l'objectif <b>100</b> : regarde la roue des <b>dizaines</b> monter quand celle des unités repasse à 0. Essaie <b>1 000</b> pour voir les <b>centaines</b> !</p>
+
+<script>
+"use strict";
+const WHEELS = 6;
+const MAX = 999999;
+const LABELS = ["unités", "dizaines", "centaines", "milliers", "diz. de mille", "cent. de mille"];
+let value = 0;
+let target = null;
+let timer = null;
+
+const odometerEl = document.getElementById("odometer");
+const readoutEl = document.getElementById("readout");
+const strips = [];
+const labelEls = [];
+
+function build() {
+  for (let i = 0; i < WHEELS; i++) {
+    const box = document.createElement("div");
+    box.className = "wheel-box";
+    const wheel = document.createElement("div");
+    wheel.className = "wheel";
+    const strip = document.createElement("div");
+    strip.className = "strip";
+    for (let d = 0; d <= 9; d++) {
+      const dig = document.createElement("div");
+      dig.className = "digit";
+      dig.textContent = d;
+      strip.appendChild(dig);
+    }
+    wheel.appendChild(strip);
+    const label = document.createElement("div");
+    label.className = "wheel-label";
+    label.textContent = LABELS[WHEELS - 1 - i];
+    box.appendChild(wheel);
+    box.appendChild(label);
+    odometerEl.appendChild(box);
+    strips.push(strip);
+    labelEls.push(label);
+  }
+}
+
+function render() {
+  const str = String(value).padStart(WHEELS, "0");
+  const dh = strips[0].firstChild.getBoundingClientRect().height || 60;
+  for (let i = 0; i < WHEELS; i++) {
+    const pos = WHEELS - 1 - i; // position depuis la droite (0 = unités)
+    const d = +str[i];
+    strips[i].style.transitionDelay = pos * 70 + "ms";
+    strips[i].style.transform = "translateY(" + (-d * dh) + "px)";
+  }
+  readoutEl.textContent = value.toLocaleString("fr-FR");
+  for (let i = 0; i < WHEELS; i++) labelEls[i].classList.remove("hot");
+}
+
+function flashLabels() {
+  const str = String(value).padStart(WHEELS, "0");
+  for (let i = 0; i < WHEELS; i++) if (str[i] === "0" && value > 0) labelEls[i].classList.add("hot");
+}
+
+function setValue(v) {
+  value = Math.max(0, Math.min(MAX, v));
+  render();
+  flashLabels();
+}
+
+function step(delta) {
+  stopTarget();
+  setValue(value + delta);
+}
+
+function speedMs() { return 700 - (parseInt(document.getElementById("speed").value, 10) - 1) * 70; }
+
+function startTarget() {
+  const input = document.getElementById("target-input");
+  const t = parseInt(input.value, 10);
+  if (isNaN(t)) return;
+  target = Math.max(0, Math.min(MAX, t));
+  if (target === value) { celebrate(); return; }
+  document.getElementById("btn-stop").disabled = false;
+  document.getElementById("btn-go").disabled = true;
+  tick();
+}
+function tick() {
+  if (target === null) return;
+  if (value === target) { stopTarget(); celebrate(); return; }
+  setValue(value + (target > value ? 1 : -1));
+  timer = setTimeout(tick, speedMs());
+}
+function stopTarget() {
+  if (timer) { clearTimeout(timer); timer = null; }
+  if (target !== null) {
+    target = null;
+    document.getElementById("btn-stop").disabled = true;
+    document.getElementById("btn-go").disabled = false;
+    readoutEl.classList.remove("flash");
+  }
+}
+function celebrate() {
+  readoutEl.textContent = value.toLocaleString("fr-FR") + " — objectif atteint ! 🎉";
+  readoutEl.classList.add("flash");
+  const emo = ["⭐", "🎉", "🚗", "✨"];
+  for (let i = 0; i < 24; i++) {
+    const s = document.createElement("span");
+    s.className = "confetti";
+    s.textContent = emo[Math.floor(Math.random() * emo.length)];
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.animationDuration = 1.2 + Math.random() * 1.2 + "s";
+    s.style.fontSize = 18 + Math.random() * 22 + "px";
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 3200);
+  }
+}
+
+function holdRepeat(btn, delta) {
+  let iv = null;
+  const start = (e) => { e.preventDefault(); step(delta); iv = setInterval(() => step(delta), 140); };
+  const end = () => { if (iv) { clearInterval(iv); iv = null; } };
+  btn.addEventListener("pointerdown", start);
+  btn.addEventListener("pointerup", end);
+  btn.addEventListener("pointerleave", end);
+  btn.addEventListener("pointercancel", end);
+}
+
+build();
+render();
+holdRepeat(document.getElementById("btn-plus"), 1);
+holdRepeat(document.getElementById("btn-minus"), -1);
+document.getElementById("btn-go").addEventListener("click", startTarget);
+document.getElementById("btn-stop").addEventListener("click", stopTarget);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowUp" || e.key === "+") step(1);
+  if (e.key === "ArrowDown" || e.key === "-") step(-1);
+});
+</script>
+</body>
+</html>
