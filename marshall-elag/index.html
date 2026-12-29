@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#12241b">
+<title>Marshall Élag — Mission Chêne Sauveteur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="landing">
+  <div class="hub-header" style="margin-top:10vh">
+    <h1>🪚 Marshall Élag</h1>
+    <div class="tag">Mission : sauver le chêne</div>
+  </div>
+  <p class="lead" style="color:#d8e4d2;font-weight:700;text-align:center;max-width:40ch;margin-bottom:26px">
+    Une aventure-énigme façon escape game. Scanne le QR code, suis l'histoire… et aide Marshall à retrouver les pièces de sa tronçonneuse !
+  </p>
+  <button class="btn" id="btn-start">▶ Lancer l'aventure</button>
+</section>
+
+<section id="scene-intro" hidden>
+  <canvas id="intro-canvas"></canvas>
+  <div id="intro-title">
+    <div>
+      <div class="big">MARSHALL<br>ÉLAG</div>
+      <div class="sub">Mission chêne</div>
+    </div>
+  </div>
+  <div id="replique"></div>
+  <div id="intro-ui">
+    <button class="chip-btn" id="btn-skip">Passer ⏭</button>
+  </div>
+</section>
+
+<section id="hub" hidden>
+  <div class="hub-header">
+    <h1>🪚 Marshall Élag</h1>
+    <div class="tag">Le QG de l'aventure</div>
+  </div>
+  <div id="pieces-bar">
+    <div class="piece-slot" data-piece="carter-avant"><span class="ico">🔩</span><span class="lbl">Carter avant</span></div>
+    <div class="piece-slot" data-piece="carter-arriere"><span class="ico">⚙️</span><span class="lbl">Carter arrière</span></div>
+    <div class="piece-slot" data-piece="chaine"><span class="ico">⛓️</span><span class="lbl">Chaîne</span></div>
+  </div>
+  <div class="hub-grid">
+    <button class="hub-card" data-go="scene-intro"><span class="emo">🎬</span><span><span class="ttl">Revoir l'intro</span><br><span class="dsc">Le pickup, le chêne et les maïs mutants</span></span></button>
+    <button class="hub-card" data-go="personnages"><span class="emo">🧑‍🌾</span><span><span class="ttl">Les personnages</span><br><span class="dsc">Marshall, le chêne, la maison, les OGM…</span></span></button>
+    <button class="hub-card" data-go="enigmes"><span class="emo">🧩</span><span><span class="ttl">Les 3 énigmes</span><br><span class="dsc">Trouve les pièces de la tronçonneuse</span></span></button>
+    <button class="hub-card" data-go="jeu"><span class="emo">🕹️</span><span><span class="ttl">Le mini-jeu</span><br><span class="dsc">Grimpe à l'arbre, version preview</span></span></button>
+    <button class="hub-card" data-go="console"><span class="emo">📟</span><span><span class="ttl">La console rétro</span><br><span class="dsc">La Game Boy-tronçonneuse (ESP32)</span></span></button>
+  </div>
+</section>
+
+<section id="personnages" hidden>
+  <div class="panel">
+    <h2>🧑‍🌾 Les personnages</h2>
+    <p class="lead">Voici la galerie des protagonistes de l'aventure.</p>
+    <div class="gallery">
+      <div class="char-card">
+        <svg viewBox="0 0 120 120" role="img" aria-label="Marshall Élag">
+          <rect x="38" y="58" width="44" height="46" rx="10" fill="#ff7a1a"/>
+          <rect x="38" y="70" width="44" height="6" fill="#ffd23f"/>
+          <rect x="40" y="104" width="16" height="14" rx="4" fill="#2b3a67"/>
+          <rect x="64" y="104" width="16" height="14" rx="4" fill="#2b3a67"/>
+          <circle cx="60" cy="42" r="17" fill="#e8b98a"/>
+          <path d="M43 40 a17 17 0 0 1 34 0 l0 -6 a17 12 0 0 0 -34 0 z" fill="#5a3d24"/>
+          <rect x="43" y="34" width="34" height="8" rx="4" fill="#5a3d24"/>
+          <path d="M50 52 a10 7 0 0 0 20 0 z" fill="#4a3018"/>
+          <circle cx="54" cy="41" r="2" fill="#23213a"/><circle cx="66" cy="41" r="2" fill="#23213a"/>
+          <rect x="82" y="62" width="26" height="10" rx="5" fill="#c7cdd6"/>
+          <path d="M106 60 l10 5 -10 5 z" fill="#ff7a1a"/>
+        </svg>
+        <div class="nm">Marshall Élag</div>
+        <div class="rl">Élagueur — mulet, barbe, baudrier orange, tronçonneuse</div>
+      </div>
+      <div class="char-card">
+        <svg viewBox="0 0 120 120" role="img" aria-label="Le chêne menacé">
+          <path d="M56 118 q4 -50 -2 -80" stroke="#5a3d24" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <path d="M55 70 q18 -12 26 -30" stroke="#5a3d24" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <path d="M54 82 q-16 -10 -22 -26" stroke="#5a3d24" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <circle cx="58" cy="30" r="24" fill="#2f6b3f"/>
+          <circle cx="30" cy="42" r="15" fill="#2f6b3f"/>
+          <circle cx="88" cy="28" r="16" fill="#2f6b3f"/>
+          <circle cx="52" cy="18" r="14" fill="#3c8450"/>
+        </svg>
+        <div class="nm">Le grand chêne</div>
+        <div class="rl">Il penche vers la maison… il faut le sauver !</div>
+      </div>
+      <div class="char-card">
+        <svg viewBox="0 0 120 120" role="img" aria-label="La maison menacée">
+          <rect x="25" y="55" width="70" height="55" fill="#8a5a3b"/>
+          <path d="M18 55 L60 20 L102 55 Z" fill="#6e4228"/>
+          <rect x="35" y="66" width="18" height="18" fill="#ffd23f"/>
+          <rect x="68" y="66" width="18" height="18" fill="#ffd23f"/>
+          <rect x="52" y="84" width="16" height="26" fill="#4a2c17"/>
+        </svg>
+        <div class="nm">La maison</div>
+        <div class="rl">En plein dans la ligne de chute du chêne</div>
+      </div>
+      <div class="char-card">
+        <svg viewBox="0 0 120 120" role="img" aria-label="Maïs mutant OGM">
+          <rect x="50" y="55" width="20" height="55" rx="9" fill="#8bc34a"/>
+          <ellipse cx="60" cy="40" rx="16" ry="20" fill="#ffd23f"/>
+          <path d="M48 26 L44 58 M60 22 L60 60 M72 26 L76 58" stroke="#e0a92e" stroke-width="2" fill="none"/>
+          <circle cx="54" cy="38" r="4.5" fill="#fff"/><circle cx="66" cy="38" r="4.5" fill="#fff"/>
+          <circle cx="54" cy="38" r="2" fill="#23213a"/><circle cx="66" cy="38" r="2" fill="#23213a"/>
+          <path d="M52 50 a8 6 0 0 0 16 0" stroke="#c62828" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M48 70 q-14 4 -18 16 M72 70 q14 4 18 16" stroke="#558b2f" stroke-width="5" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div class="nm">Maïs mutant OGM</div>
+        <div class="rl">Le champ voisin a dégénéré… grrrooaaaar !</div>
+      </div>
+      <div class="char-card">
+        <svg viewBox="0 0 120 120" role="img" aria-label="Le pickup de Marshall">
+          <rect x="12" y="58" width="66" height="30" rx="8" fill="#2456c9"/>
+          <rect x="12" y="58" width="66" height="10" rx="6" fill="#3d7bff"/>
+          <rect x="76" y="38" width="32" height="50" rx="9" fill="#2456c9"/>
+          <rect x="81" y="44" width="22" height="18" rx="4" fill="#bfe0ff"/>
+          <circle cx="30" cy="92" r="11" fill="#16233a"/><circle cx="30" cy="92" r="4.5" fill="#3a4a63"/>
+          <circle cx="92" cy="92" r="11" fill="#16233a"/><circle cx="92" cy="92" r="4.5" fill="#3a4a63"/>
+          <circle cx="60" cy="50" r="7" fill="#ff3b30" class="gyro"/>
+          <circle cx="63" cy="52" r="2.5" fill="#fff"/>
+        </svg>
+        <div class="nm">Le pickup 4x4</div>
+        <div class="rl">Bleu, gyrophare… il arrive à la rescousse</div>
+      </div>
+    </div>
+    <div class="back-row"><button class="btn ghost" data-go="hub">← Retour au QG</button></div>
+  </div>
+</section>
+
+<section id="enigmes" hidden>
+  <div class="panel">
+    <h2>🧩 Les 3 énigmes</h2>
+    <p class="lead">Résous les énigmes pour retrouver les 3 pièces de la tronçonneuse de Marshall : le carter avant, le carter arrière et la chaîne.</p>
+    <div id="enigmes-list" style="display:grid;gap:14px;width:100%"></div>
+    <div class="back-row"><button class="btn ghost" data-go="hub">← Retour au QG</button></div>
+  </div>
+</section>
+
+<section id="jeu" hidden>
+  <div class="panel">
+    <h2>🕹️ Le mini-jeu</h2>
+    <p class="lead">Aide Marshall à grimper dans le chêne et à scier les branches dangereuses. Voici la preview — la vraie version tourne sur la console ESP32.</p>
+    <div class="game-frame">
+      <div class="screen">
+        <iframe src="jeu/elagueur.html" title="Mini-jeu Élagueur"></iframe>
+      </div>
+    </div>
+    <button class="btn secondary" id="btn-play-full">⛶ Jouer en plein écran</button>
+    <div class="back-row"><button class="btn ghost" data-go="hub">← Retour au QG</button></div>
+  </div>
+</section>
+
+<section id="console" hidden>
+  <div class="panel">
+    <h2>📟 La console rétro</h2>
+    <p class="lead">Les pièces 3D imprimées (carter avant, carter arrière, chaîne) forment en réalité le boîtier d'une console façon Game Boy… en forme de tronçonneuse ! À l'intérieur : un ESP32, un écran et des boutons.</p>
+    <div class="qr-box">
+      <div class="qr-ph">📱</div>
+      <p>QR code vers cette page — à imprimer et cacher avec les vraies pièces</p>
+    </div>
+    <p class="lead" style="font-size:14px">Le jeu <code>jeu/elagueur.html</code> est embarqué dans l'ESP32 (mémoire SPIFFS) : la console crée son propre Wi-Fi et sert la page au téléphone. Pour jouer directement sur l'écran de la console, il faudra porter le jeu en C++ (Arduino + écran TFT).</p>
+    <div class="back-row"><button class="btn ghost" data-go="hub">← Retour au QG</button></div>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
