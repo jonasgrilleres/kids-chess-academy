@@ -45,21 +45,21 @@ qui embarque un ESP32 + écran + boutons, et fait tourner le mini-jeu de grimpe 
 `jeu/elagueur.html` : jeu HTML5 canvas autonome (grimpe dans l'arbre, esquive, vies, sons WebAudio),
 déjà optimisé mobile. Aperçu intégré dans un cadre "console".
 
-## Chantier D — Les énigmes ✅ (conçu et implémenté)
+## Chantier D — Les énigmes ✅ (mini-jeux jouables contre les OGM)
 
-3 énigmes, résolubles uniquement sur le téléphone, dans `marshall-elag/` (section « Les 3 énigmes »).
-Mécanisme : champ texte + validation (accents/espaces/casse ignorés), bouton 💡 Indice,
-pièce débloquée persistée en `localStorage`, toast + voix.
+3 mini-jeux sur téléphone dans `marshall-elag/` (section « Les 3 énigmes »), chacun débloque
+une pièce. Le **pickup de Marshall intervient de façon absurde** : il traverse le champ en
+klaxonnant et écrase les maïs sur son passage, et son gyrophare fait fuir les monstres.
+Repli texte par énigme (champ + 💡 indice), validation normalisée (accents/casse/espaces ignorés),
+pièces persistées en `localStorage`, victoire spéciale à 3 pièces (voix `victoire`).
 
-| # | Pièce débloquée | Type | Énigme | Réponse |
+| # | Pièce | Mini-jeu | Règles | Réponse repli |
 | --- | --- | --- | --- | --- |
-| 1 | 🔩 Carter avant | Devinette | « Je suis grand, je penche vers la maison, les maïs mutants me convoitent… qui suis-je ? » | `CHENE` |
-| 2 | ⚙️ Carter arrière | Rébus emoji | « 🚙 + 🔴💡🔵 — quel appareil fait clignoter le pickup la nuit ? » | `GYROPHARE` |
-| 3 | ⛓️ Chaîne | Anagramme | « Remets les lettres dans l'ordre : E N A Î C H » | `CHAINE` |
+| 1 | 🔩 Carter avant | 🌽 « Écrase les maïs » | Touche 5 maïs mutants en 25 s. Toutes les 6 s, le pickup 🚙💨 traverse l'arène et écrase ceux sur sa trajectoire (klaxon !) | `CHENE` |
+| 2 | ⚙️ Carter arrière | 🛡️ « Défends le chêne » | Les maïs foncent du bord droit vers le chêne 🌳 à gauche : touche-les pour les arrêter (8 requis, ou survivre 30 s). 3 vies. Bouton 📢 Klaxon (recharge 10 s) : le gyrophare fait fuir tous les maïs à l'écran | `GYROPHARE` |
+| 3 | ⛓️ Chaîne | 🚙 « Séquence du gyrophare » | Le gyrophare du pickup clignote une séquence de 4 flashs 🔴/🔵 ; le joueur la répète | `CHAINE` |
 
-Variantes acceptées : accents ignorés (CHÊNE = CHENE). Victoire spéciale quand les 3 pièces
-sont trouvées (voix `victoire`). Voix d'entrée : `enigme_1`.
-
+Voix : `jeu_1`, `jeu_2`, `jeu_3`, `mais_hit`, `klaxon`, `faux_0`, `piece_*`, `victoire`, `enigme_1`.
 ## Chantier E — Console physique ESP32 + 3D (à concevoir)
 
 - Fichiers 3D : carter avant, carter arrière, châssis Game Boy-tronçonneuse (guidon, gâchette, chaîne en relief), support écran ESP32, boutons.

@@ -24,6 +24,11 @@ Voix suggérées (Mistral Vox) :
 | Clé | Personnage | Texte |
 | --- | --- | --- |
 | `enigme_1` | Marshall | « Trois énigmes pour retrouver les trois pièces de la tronçonneuse. À toi de jouer ! » |
+| `jeu_1` | Marshall | « Le champ est envahi de maïs mutants ! Écrase-m'en cinq en vingt-cinq secondes ! » |
+| `jeu_2` | Marshall | « Défense du chêne ! Touche les maïs qui foncent, et appelle le pickup au klaxon si besoin ! » |
+| `jeu_3` | Marshall | « Le gyrophare du pickup clignote une séquence. Regarde bien, puis répète-la ! » |
+| `mais_hit` | Maïs mutant | « Aïe ! Encore un ! » |
+| `klaxon` | Marshall | « Pouet pouet ! Le gyrophare du pickup fait fuir tous les maïs ! » |
 | `enigme_2` | Marshall | « Deuxième pièce : le carter arrière. Presque… » |
 | `enigme_3` | Marshall | « Dernière pièce : la chaîne. Là, on pourra sauver le chêne ! » |
 | `faux_0` | Narrateur | « Ce n'est pas la bonne réponse. Réfléchis encore ! » |
