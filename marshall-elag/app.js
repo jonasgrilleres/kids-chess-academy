@@ -40,10 +40,26 @@
     window.scrollTo(0, 0);
   }
 
+  const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[\s-]+/g, "");
   const PIECES = [
-    { id: "carter-avant", ico: "🔩", lbl: "Carter avant", reponse: "CARTER-AVANT" },
-    { id: "carter-arriere", ico: "⚙️", lbl: "Carter arrière", reponse: "CARTER-ARRIERE" },
-    { id: "chaine", ico: "⛓️", lbl: "Chaîne", reponse: "CHAINE" },
+    {
+      id: "carter-avant", ico: "🔩", lbl: "Carter avant",
+      enigme: "Je suis grand, je penche de plus en plus vers la maison, les maïs mutants me convoitent… et Marshall veut me sauver. Qui suis-je ?",
+      indice: "Regarde la galerie des personnages : c'est l'arbre menacé.",
+      reponse: ["CHENE"],
+    },
+    {
+      id: "carter-arriere", ico: "⚙️", lbl: "Carter arrière",
+      enigme: "Rébus : 🚙 + 🔴💡🔵. Quel appareil fait clignoter le pickup de Marshall la nuit ?",
+      indice: "Sur le toit du 4x4, ça clignote rouge et bleu.",
+      reponse: ["GYROPHARE"],
+    },
+    {
+      id: "chaine", ico: "⛓️", lbl: "Chaîne",
+      enigme: "Anagramme — remets les lettres dans l'ordre : E N A Î C H",
+      indice: "Je relie le moteur à la lame de la tronçonneuse, et je tourne en boucle.",
+      reponse: ["CHAINE"],
+    },
   ];
   const saved = JSON.parse(localStorage.getItem("marshall-pieces") || "[]");
   function refreshPieces() {
@@ -330,22 +346,31 @@
       card.className = "enigme-card";
       card.innerHTML = `
         <h3>Énigme ${i + 1} — ${p.lbl}</h3>
-        <p class="indice">Indice : à définir (chantier D). Réponse attendue : un mot lié à la tronçonneuse.</p>
+        <p class="indice">${p.enigme}</p>
         <input type="text" placeholder="Ta réponse…" autocomplete="off" autocapitalize="characters">
         <button class="btn" style="font-size:19px;min-height:48px">Valider</button>
+        <button class="btn ghost" style="font-size:15px;min-height:44px;margin-top:8px;color:var(--ink);background:#efe6d2;box-shadow:0 3px 0 #cbbfa8">💡 Indice</button>
+        <p class="hint" style="display:none;font-weight:700;font-size:13px;color:var(--muted);margin-top:8px"></p>
         <p class="ok" hidden>✅ Pièce trouvée : ${p.lbl} !</p>`;
       const input = card.querySelector("input");
       const btn = card.querySelector("button");
+      const hintBtn = card.querySelectorAll("button")[1];
+      const hint = card.querySelector(".hint");
       const ok = card.querySelector(".ok");
+      hintBtn.addEventListener("click", () => {
+        hint.style.display = hint.style.display === "none" ? "block" : "none";
+        hint.textContent = "💡 " + p.indice;
+      });
       const tryVal = () => {
         if (saved.includes(p.id)) return;
-        if (input.value.trim().toUpperCase().replace(/\s+/g, "-") === p.reponse || input.value.trim().toUpperCase() === p.reponse) {
+        if (p.reponse.includes(norm(input.value))) {
           saved.push(p.id);
           localStorage.setItem("marshall-pieces", JSON.stringify(saved));
           ok.hidden = false;
           refreshPieces();
           speak("piece_" + p.id, `Bravo ! Vous avez trouvé la pièce : ${p.lbl} !`);
           toast(`🔧 Pièce trouvée : ${p.lbl} !`);
+          if (saved.length === 3) setTimeout(() => speak("victoire", "Les trois pièces sont trouvées ! La tronçonneuse est complète, le chêne peut être sauvé !"), 1200);
         } else {
           card.classList.remove("shake");
           void card.offsetWidth;
@@ -367,7 +392,10 @@
     $$("[data-go]").forEach((b) => b.addEventListener("click", () => {
       const target = b.dataset.go;
       if (target === "scene-intro") startIntro();
-      else show(target);
+      else {
+        show(target);
+        if (target === "enigmes") speak("enigme_1", "Trois énigmes pour retrouver les trois pièces de la tronçonneuse. À toi de jouer !");
+      }
     }));
     $("#btn-play-full").addEventListener("click", () => window.open("jeu/elagueur.html", "_blank"));
     window.addEventListener("resize", () => { if ($("#scene-intro").hidden === false) resize(); });

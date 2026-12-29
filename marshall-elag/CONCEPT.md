@@ -45,12 +45,20 @@ qui embarque un ESP32 + écran + boutons, et fait tourner le mini-jeu de grimpe 
 `jeu/elagueur.html` : jeu HTML5 canvas autonome (grimpe dans l'arbre, esquive, vies, sons WebAudio),
 déjà optimisé mobile. Aperçu intégré dans un cadre "console".
 
-## Chantier D — Les énigmes (à concevoir)
+## Chantier D — Les énigmes ✅ (conçu et implémenté)
 
-Mécanisme en place dans `app.js` (validation par mot de passe, `localStorage`, toast + voix).
-Réponses provisoires : `CARTER-AVANT`, `CARTER-ARRIERE`, `CHAINE` — à remplacer par les vraies énigmes.
-Pistes : devinettes sur le thème élagage/forêt, codes cachés dans les répliques de l'intro,
-QR secondaires imprimés, indices liés aux vraies pièces 3D.
+3 énigmes, résolubles uniquement sur le téléphone, dans `marshall-elag/` (section « Les 3 énigmes »).
+Mécanisme : champ texte + validation (accents/espaces/casse ignorés), bouton 💡 Indice,
+pièce débloquée persistée en `localStorage`, toast + voix.
+
+| # | Pièce débloquée | Type | Énigme | Réponse |
+| --- | --- | --- | --- | --- |
+| 1 | 🔩 Carter avant | Devinette | « Je suis grand, je penche vers la maison, les maïs mutants me convoitent… qui suis-je ? » | `CHENE` |
+| 2 | ⚙️ Carter arrière | Rébus emoji | « 🚙 + 🔴💡🔵 — quel appareil fait clignoter le pickup la nuit ? » | `GYROPHARE` |
+| 3 | ⛓️ Chaîne | Anagramme | « Remets les lettres dans l'ordre : E N A Î C H » | `CHAINE` |
+
+Variantes acceptées : accents ignorés (CHÊNE = CHENE). Victoire spéciale quand les 3 pièces
+sont trouvées (voix `victoire`). Voix d'entrée : `enigme_1`.
 
 ## Chantier E — Console physique ESP32 + 3D (à concevoir)
 

@@ -23,7 +23,7 @@ Voix suggérées (Mistral Vox) :
 
 | Clé | Personnage | Texte |
 | --- | --- | --- |
-| `enigme_1` | Marshall | « Première pièce : le carter avant. Cherche bien… » |
+| `enigme_1` | Marshall | « Trois énigmes pour retrouver les trois pièces de la tronçonneuse. À toi de jouer ! » |
 | `enigme_2` | Marshall | « Deuxième pièce : le carter arrière. Presque… » |
 | `enigme_3` | Marshall | « Dernière pièce : la chaîne. Là, on pourra sauver le chêne ! » |
 | `faux_0` | Narrateur | « Ce n'est pas la bonne réponse. Réfléchis encore ! » |
