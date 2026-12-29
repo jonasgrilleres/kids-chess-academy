@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 560" width="1500" height="560" font-family="Lilita One, sans-serif">
+  <defs>
+    <linearGradient id="skyA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a8d8ff"/><stop offset="1" stop-color="#eaf7ff"/>
+    </linearGradient>
+    <linearGradient id="grassA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd07a"/><stop offset="1" stop-color="#6cb85c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1500" height="560" fill="url(#skyA)"/>
+  <circle cx="1330" cy="80" r="42" fill="#ffe082"/>
+  <ellipse cx="300" cy="90" rx="60" ry="20" fill="#ffffff" opacity="0.9"/>
+  <ellipse cx="360" cy="100" rx="46" ry="16" fill="#ffffff" opacity="0.8"/>
+  <ellipse cx="1050" cy="70" rx="54" ry="18" fill="#ffffff" opacity="0.9"/>
+  <rect x="0" y="505" width="1500" height="55" fill="url(#grassA)"/>
+
+  <!-- ============ MARSHALL ÉLAG ============ -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="150" cy="508" rx="78" ry="10" fill="rgba(0,0,0,0.15)"/>
+    <rect x="116" y="415" width="68" height="60" rx="10" fill="#3d5a80" stroke="#1b1b1b" stroke-width="5"/>
+    <line x1="150" y1="420" x2="150" y2="472" stroke="#2c4260" stroke-width="3"/>
+    <rect x="118" y="468" width="26" height="30" rx="8" fill="#6b4a2f" stroke="#1b1b1b" stroke-width="5"/>
+    <rect x="156" y="468" width="26" height="30" rx="8" fill="#6b4a2f" stroke="#1b1b1b" stroke-width="5"/>
+    <rect x="113" y="492" width="36" height="11" rx="5" fill="#3f2d1a" stroke="#1b1b1b" stroke-width="4"/>
+    <rect x="151" y="492" width="36" height="11" rx="5" fill="#3f2d1a" stroke="#1b1b1b" stroke-width="4"/>
+    <rect x="108" y="345" width="84" height="78" rx="14" fill="#ff7a1a" stroke="#1b1b1b" stroke-width="6"/>
+    <rect x="108" y="372" width="84" height="12" fill="#ffd23f"/>
+    <line x1="124" y1="372" x2="124" y2="384" stroke="#e0a92e" stroke-width="2"/>
+    <line x1="150" y1="372" x2="150" y2="384" stroke="#e0a92e" stroke-width="2"/>
+    <line x1="176" y1="372" x2="176" y2="384" stroke="#e0a92e" stroke-width="2"/>
+    <rect x="160" y="352" width="22" height="16" rx="4" fill="#e56b00" stroke="#1b1b1b" stroke-width="4"/>
+    <rect x="94" y="352" width="18" height="52" rx="9" fill="#ff7a1a" stroke="#1b1b1b" stroke-width="5"/>
+    <circle cx="103" cy="408" r="10" fill="#f2c294" stroke="#1b1b1b" stroke-width="5"/>
+    <rect x="188" y="352" width="18" height="46" rx="9" fill="#ff7a1a" stroke="#1b1b1b" stroke-width="5"/>
+    <rect x="196" y="366" width="36" height="36" rx="9" fill="#e56b00" stroke="#1b1b1b" stroke-width="5"/>
+    <rect x="200" y="356" width="12" height="14" rx="5" fill="#1b1b1b"/>
+    <rect x="230" y="378" width="58" height="13" rx="6" fill="#c7cdd6" stroke="#1b1b1b" stroke-width="5"/>
+    <path d="M288 374 l14 9 -14 9 z" fill="#ff7a1a" stroke="#1b1b1b" stroke-width="4"/>
+    <line x1="232" y1="384" x2="286" y2="384" stroke="#6b7280" stroke-width="2" stroke-dasharray="3 3"/>
+    <circle cx="197" cy="400" r="10" fill="#f2c294" stroke="#1b1b1b" stroke-width="5"/>
+    <circle cx="150" cy="300" r="44" fill="#f2c294" stroke="#1b1b1b" stroke-width="6"/>
+    <path d="M106 300 Q106 250 150 250 Q194 250 194 300 L194 290 Q186 264 150 262 Q114 264 106 290 Z" fill="#5a3d24" stroke="#1b1b1b" stroke-width="5"/>
+    <path d="M128 262 l6 -12 6 10 z M150 258 l6 -12 6 12 z M172 262 l6 -10 6 12 z" fill="#5a3d24" stroke="#1b1b1b" stroke-width="3"/>
+    <circle cx="134" cy="302" r="8" fill="#ffffff" stroke="#1b1b1b" stroke-width="3"/>
+    <circle cx="166" cy="302" r="8" fill="#ffffff" stroke="#1b1b1b" stroke-width="3"/>
+    <circle cx="136" cy="303" r="3.6" fill="#23213a"/>
+    <circle cx="168" cy="303" r="3.6" fill="#23213a"/>
+    <path d="M126 292 q8 -6 16 -3" fill="none" stroke="#1b1b1b" stroke-width="4"/>
+    <path d="M158 289 q8 -3 16 3" fill="none" stroke="#1b1b1b" stroke-width="4"/>
+    <circle cx="150" cy="317" r="6" fill="#eda970" stroke="#1b1b1b" stroke-width="3"/>
+    <path d="M124 330 Q150 364 176 330 Q178 350 150 356 Q122 350 124 330 Z" fill="#5a3d24" stroke="#1b1b1b" stroke-width="4"/>
+    <path d="M138 338 Q150 346 162 338" fill="none" stroke="#c62828" stroke-width="3"/>
+    <circle cx="122" cy="318" r="6" fill="#f4a988" opacity="0.75"/>
+    <circle cx="178" cy="318" r="6" fill="#f4a988" opacity="0.75"/>
+  </g>
+  <text x="150" y="548" font-size="24" font-weight="bold" text-anchor="middle" fill="#23213a">Marshall Élag</text>
+
+  <!-- ============ LE GRAND CHÊNE ============ -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="450" cy="508" rx="85" ry="10" fill="rgba(0,0,0,0.15)"/>
+    <path d="M438 505 C 448 430, 476 380, 464 295" fill="none" stroke="#1b1b1b" stroke-width="58"/>
+    <path d="M438 505 C 448 430, 476 380, 464 295" fill="none" stroke="#7a4f2a" stroke-width="46"/>
+    <path d="M462 360 C 505 332, 524 302, 534 268" fill="none" stroke="#1b1b1b" stroke-width="32"/>
+    <path d="M462 360 C 505 332, 524 302, 534 268" fill="none" stroke="#7a4f2a" stroke-width="22"/>
+    <path d="M448 385 C 412 355, 398 332, 388 300" fill="none" stroke="#1b1b1b" stroke-width="28"/>
+    <path d="M448 385 C 412 355, 398 332, 388 300" fill="none" stroke="#7a4f2a" stroke-width="18"/>
+    <path d="M446 460 q10 -8 20 -2 M452 430 q8 -6 16 -2 M458 395 q8 -6 14 -2" stroke="#5a3d24" stroke-width="3" fill="none"/>
+    <path d="M452 425 l12 -18 l-9 -16 l13 -18" fill="none" stroke="#ffd23f" stroke-width="4"/>
+    <circle cx="464" cy="238" r="54" fill="#3e8e4f" stroke="#1b1b1b" stroke-width="5"/>
+    <circle cx="402" cy="272" r="38" fill="#3e8e4f" stroke="#1b1b1b" stroke-width="5"/>
+    <circle cx="528" cy="232" r="40" fill="#3e8e4f" stroke="#1b1b1b" stroke-width="5"/>
+    <circle cx="458" cy="178" r="42" fill="#3e8e4f" stroke="#1b1b1b" stroke-width="5"/>
+    <circle cx="508" cy="288" r="30" fill="#3e8e4f" stroke="#1b1b1b" stroke-width="5"/>
+    <circle cx="452" cy="224" r="30" fill="#57a85f"/>
+    <circle cx="392" cy="260" r="20" fill="#57a85f"/>
+    <circle cx="518" cy="220" r="22" fill="#57a85f"/>
+    <circle cx="450" cy="166" r="24" fill="#57a85f"/>
+    <ellipse cx="442" cy="398" rx="9" ry="11" fill="#ffffff" stroke="#1b1b1b" stroke-width="3"/>
+    <ellipse cx="480" cy="398" rx="9" ry="11" fill="#ffffff" stroke="#1b1b1b" stroke-width="3"/>
+    <circle cx="446" cy="401" r="4" fill="#23213a"/>
+    <circle cx="484" cy="401" r="4" fill="#23213a"/>
+    <path d="M430 382 q10 -9 20 -5" fill="none" stroke="#1b1b1b" stroke-width="4"/>
+    <path d="M488 377 q-10 -4 -20 1" fill="none" stroke="#1b1b1b" stroke-width="4"/>
+    <ellipse cx="461" cy="430" rx="7" ry="9" fill="#4a2c17" stroke="#1b1b1b" stroke-width="3"/>
+  </g>
+  <text x="460" y="548" font-size="24" font-weight="bold" text-anchor="middle" fill="#23213a">Le grand chêne</text>
+
+  <!-- ============ LA MAISON ============ -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="730" cy="508" rx="100" ry="10" fill="rgba(0,0,0,0.15)"/>
+    <rect x="775" y="312" width="28" height="52" fill="#8a5a3b" stroke="#1b1b1b" stroke-width="5"/>
+    <ellipse cx="789" cy="298" rx="10" ry="7" fill="#cfd8dc" opacity="0.85"/>
+    <ellipse cx="795" cy="278" rx="14" ry="9" fill="#cfd8dc" opacity="0.7"/>
+    <ellipse cx="803" cy="254" rx="18" ry="11" fill="#cfd8dc" opacity="0.55"/>
+    <rect x="655" y="370" width="150" height="135" fill="#f5e6c8" stroke="#1b1b1b" stroke-width="6"/>
+    <line x1="655" y1="405" x2="805" y2="405" stroke="#d9c49a" stroke-width="3"/>
+    <line x1="655" y1="445" x2="805" y2="445" stroke="#d9c49a" stroke-width="3"/>
+    <line x1="655" y1="482" x2="805" y2="482" stroke="#d9c49a" stroke-width="3"/>
+    <path d="M638 372 L730 296 L822 372 Z" fill="#c0392b" stroke="#1b1b1b" stroke-width="6"/>
+    <path d="M662 372 q17 -18 34 0 M696 372 q17 -18 34 0 M730 372 q17 -18 34 0 M764 372 q17 -18 34 0" fill="none" stroke="#a93226" stroke-width="4"/>
+    <circle cx="730" cy="398" r="27" fill="#ffd23f" stroke="#1b1b1b" stroke-width="5"/>
+    <line x1="703" y1="398" x2="757" y2="398" stroke="#b8860b" stroke-width="3"/>
+    <line x1="730" y1="371" x2="730" y2="425" stroke="#b8860b" stroke-width="3"/>
+    <circle cx="720" cy="394" r="6" fill="#ffffff" stroke="#1b1b1b" stroke-width="2.5"/>
+    <circle cx="740" cy="394" r="6" fill="#ffffff" stroke="#1b1b1b" stroke-width="2.5"/>
+    <circle cx="722" cy="396" r="2.6" fill="#23213a"/>
+    <circle cx="742" cy="396" r="2.6" fill="#23213a"/>
+    <ellipse cx="730" cy="412" rx="4.5" ry="5.5" fill="#4a2c17" stroke="#1b1b1b" stroke-width="2.5"/>
+    <path d="M698 448 L698 505 L762 505 L762 448 Q730 432 698 448 Z" fill="#6e4228" stroke="#1b1b1b" stroke-width="5"/>
+    <circle cx="750" cy="478" r="4" fill="#ffd23f" stroke="#1b1b1b" stroke-width="2.5"/>
+    <rect x="772" y="452" width="26" height="26" rx="4" fill="#ffd23f" stroke="#1b1b1b" stroke-width="5"/>
+    <line x1="772" y1="465" x2="798" y2="465" stroke="#b8860b" stroke-width="3"/>
+    <line x1="785" y1="452" x2="785" y2="478" stroke="#b8860b" stroke-width="3"/>
+  </g>
+  <text x="730" y="548" font-size="24" font-weight="bold" text-anchor="middle" fill="#23213a">La maison</text>
+
+  <!-- ============ MAÏS MUTANT ============ -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="1020" cy="508" rx="62" ry="10" fill="rgba(0,0,0,0.15)"/>
+    <rect x="1004" y="430" width="32" height="75" rx="12" fill="#7fb069" stroke="#1b1b1b" stroke-width="6"/>
+    <line x1="1010" y1="445" x2="1030" y2="445" stroke="#558b2f" stroke-width="3"/>
+    <line x1="1010" y1="465" x2="1030" y2="465" stroke="#558b2f" stroke-width="3"/>
+    <line x1="1010" y1="485" x2="1030" y2="485" stroke="#558b2f" stroke-width="3"/>
+    <path d="M1008 462 C 968 450, 948 472, 942 498 C 964 492, 988 488, 1010 482 Z" fill="#558b2f" stroke="#1b1b1b" stroke-width="5"/>
+    <path d="M1032 462 C 1072 450, 1092 472, 1098 498 C 1076 492, 1052 488, 1030 482 Z" fill="#558b2f" stroke="#1b1b1b" stroke-width="5"/>
+    <ellipse cx="1020" cy="385" rx="37" ry="49" fill="#ffd23f" stroke="#1b1b1b" stroke-width="6"/>
+    <path d="M1002 350 q-6 35 0 70 M1020 342 q-4 43 0 86 M1038 350 q6 35 0 70" fill="none" stroke="#e0a92e" stroke-width="3"/>
+    <path d="M992 408 q-16 22 -6 44 q14 -8 18 -26 z" fill="#558b2f" stroke="#1b1b1b" stroke-width="4"/>
+    <path d="M1048 408 q16 22 6 44 q-14 -8 -18 -26 z" fill="#558b2f" stroke="#1b1b1b" stroke-width="4"/>
+    <ellipse cx="1006" cy="378" rx="8" ry="9" fill="#ffffff" stroke="#1b1b1b" stroke-width="3"/>
+    <ellipse cx="1034" cy="378" rx="8" ry="9" fill="#ffffff" stroke="#1b1b1b" stroke-width="3"/>
+    <circle cx="1007" cy="380" r="3.2" fill="#23213a"/>
+    <circle cx="1033" cy="380" r="3.2" fill="#23213a"/>
+    <path d="M994 364 L1014 373" stroke="#1b1b1b" stroke-width="6"/>
+    <path d="M1046 364 L1026 373" stroke="#1b1b1b" stroke-width="6"/>
+    <path d="M1000 402 Q1020 426 1040 402 Q1020 412 1000 402 Z" fill="#c62828" stroke="#1b1b1b" stroke-width="4"/>
+    <path d="M1006 403 l5 9 5 -9 z M1024 403 l5 9 5 -9 z" fill="#ffffff" stroke="#1b1b1b" stroke-width="2.5"/>
+  </g>
+  <text x="1020" y="548" font-size="24" font-weight="bold" text-anchor="middle" fill="#23213a">Maïs mutant OGM</text>
+
+  <!-- ============ LE PICKUP 4x4 ============ -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="1305" cy="508" rx="95" ry="10" fill="rgba(0,0,0,0.15)"/>
+    <rect x="1228" y="402" width="112" height="66" rx="10" fill="#2f6bd8" stroke="#1b1b1b" stroke-width="6"/>
+    <rect x="1228" y="428" width="112" height="12" fill="#ffd23f"/>
+    <path d="M1332 468 L1332 382 Q1332 368 1346 368 L1368 368 Q1382 368 1382 382 L1382 468 Z" fill="#2f6bd8" stroke="#1b1b1b" stroke-width="6"/>
+    <rect x="1341" y="378" width="30" height="30" rx="5" fill="#bfe0ff" stroke="#1b1b1b" stroke-width="4"/>
+    <rect x="1346" y="352" width="20" height="10" rx="3" fill="#1b1b1b"/>
+    <path d="M1346 352 a10 10 0 0 1 20 0 z" fill="#ff3b30" stroke="#1b1b1b" stroke-width="4"/>
+    <circle cx="1356" cy="342" r="26" fill="rgba(255,59,48,0.22)"/>
+    <circle cx="1256" cy="478" r="24" fill="#16233a" stroke="#1b1b1b" stroke-width="5"/>
+    <circle cx="1352" cy="478" r="24" fill="#16233a" stroke="#1b1b1b" stroke-width="5"/>
+    <circle cx="1256" cy="478" r="11" fill="#9aa4b5" stroke="#1b1b1b" stroke-width="3"/>
+    <circle cx="1352" cy="478" r="11" fill="#9aa4b5" stroke="#1b1b1b" stroke-width="3"/>
+    <circle cx="1256" cy="478" r="4" fill="#16233a"/>
+    <circle cx="1352" cy="478" r="4" fill="#16233a"/>
+    <circle cx="1380" cy="440" r="7" fill="#ffe082" stroke="#1b1b1b" stroke-width="3"/>
+    <rect x="1376" y="452" width="12" height="14" rx="4" fill="#9aa4b5" stroke="#1b1b1b" stroke-width="4"/>
+    <rect x="1222" y="420" width="10" height="24" rx="4" fill="#ff3b30" stroke="#1b1b1b" stroke-width="4"/>
+  </g>
+  <text x="1305" y="548" font-size="24" font-weight="bold" text-anchor="middle" fill="#23213a">Le pickup 4x4</text>
+</svg>
