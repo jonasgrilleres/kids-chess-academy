@@ -73,6 +73,14 @@ Voix : `jeu_1`, `jeu_2`, `jeu_3`, `mais_hit`, `klaxon`, `faux_0`, `piece_*`, `vi
 Scripts prêts dans `voix-marshall/scripts-voix.md` → à enregistrer avec Mistral Vox en
 `voix-marshall/<clé>.mp3` (repli automatique : synthèse vocale du navigateur).
 
+
+## Direction artistique retenue : rétro 16-bit
+
+Tous les personnages sont des **sprites pixel façon console** (grille 10 px, palette limitée,
+scanlines CRT) : cohérent avec la console ESP32. Sources éditables dans `da-proposals/`
+(3 versions proposées : A cartoon BD, B cartoon US, C rétro retenu), sprites finaux dans
+`img/*.svg` (galerie) et `sprites.js` (intro canvas, rendu via `drawSprite` + scanlines).
+
 ## Hébergement
 
 Site statique, déployé sur GitHub Pages par `.github/workflows/static.yml` à chaque push sur `main`.

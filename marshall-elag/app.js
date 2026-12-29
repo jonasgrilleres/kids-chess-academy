@@ -91,16 +91,6 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function rr(x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-
   function drawSky(t, lightning) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, "#0b1530");
@@ -111,7 +101,8 @@
     stars.forEach((s) => {
       const a = 0.4 + 0.6 * Math.abs(Math.sin(t / 900 + s.tw));
       ctx.fillStyle = `rgba(255,248,236,${a})`;
-      ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 7); ctx.fill();
+      const sz = s.r > 1.2 ? 3 : 2;
+      ctx.fillRect(Math.round(s.x * W), Math.round(s.y * H), sz, sz);
     });
     if (lightning > 0) {
       ctx.fillStyle = `rgba(220,230,255,${lightning * 0.55})`;
@@ -121,154 +112,99 @@
 
   function drawGround() {
     const gy = H * 0.78;
-    ctx.fillStyle = "#16301f";
+    ctx.fillStyle = "#1f3a24";
     ctx.fillRect(0, gy, W, H - gy);
-    ctx.fillStyle = "#1d3f28";
-    ctx.beginPath();
-    ctx.moveTo(0, gy);
-    for (let x = 0; x <= W; x += 20) ctx.lineTo(x, gy - 6 - Math.sin(x / 60) * 6);
-    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#2e5c36";
+    ctx.fillRect(0, gy, W, 7);
+    ctx.fillStyle = "#3c7a4a";
+    for (let x = 8; x < W; x += 26) {
+      const h = 6 + ((x * 7) % 3) * 4;
+      ctx.fillRect(x, gy - h + 7, 6, h);
+    }
     return gy;
   }
 
-  function drawHouse(x, y, s) {
-    ctx.fillStyle = "#8a5a3b";
-    ctx.fillRect(x, y - 90 * s, 120 * s, 90 * s);
-    ctx.fillStyle = "#6e4228";
-    ctx.beginPath();
-    ctx.moveTo(x - 12 * s, y - 90 * s);
-    ctx.lineTo(x + 60 * s, y - 140 * s);
-    ctx.lineTo(x + 132 * s, y - 90 * s);
-    ctx.closePath(); ctx.fill();
-    const flick = 0.75 + 0.25 * Math.sin(performance.now() / 300);
-    ctx.fillStyle = `rgba(255,201,77,${flick})`;
-    ctx.fillRect(x + 18 * s, y - 66 * s, 26 * s, 26 * s);
-    ctx.fillRect(x + 76 * s, y - 66 * s, 26 * s, 26 * s);
-    ctx.fillStyle = "#4a2c17";
-    ctx.fillRect(x + 48 * s, y - 40 * s, 24 * s, 40 * s);
+  function spriteCtx(name, cx, baseY, s) {
+    const sp = SPRITES[name];
+    ctx.save();
+    ctx.translate(Math.round(cx - (sp.w * s) / 2), Math.round(baseY - sp.h * s));
+    ctx.scale(s, s);
+    return sp;
   }
 
-  function drawOak(x, y, s, sway, crack) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(sway);
-    ctx.strokeStyle = "#5a3d24";
-    ctx.lineCap = "round";
-    ctx.lineWidth = 26 * s;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(10 * s, -90 * s, 4 * s, -170 * s); ctx.stroke();
-    ctx.lineWidth = 12 * s;
-    ctx.beginPath(); ctx.moveTo(4 * s, -120 * s); ctx.quadraticCurveTo(50 * s, -150 * s, 70 * s, -185 * s); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(2 * s, -100 * s); ctx.quadraticCurveTo(-45 * s, -130 * s, -60 * s, -160 * s); ctx.stroke();
-    ctx.fillStyle = "#2f6b3f";
-    [[4, -190, 58], [-48, -175, 42], [62, -200, 44], [-10, -225, 40], [30, -215, 36]].forEach(([cx, cy, r]) => {
-      ctx.beginPath(); ctx.arc(cx * s, cy * s, r * s, 0, 7); ctx.fill();
-    });
-    ctx.fillStyle = "#3c8450";
-    [[-8, -205, 34], [40, -190, 26], [-40, -160, 22]].forEach(([cx, cy, r]) => {
-      ctx.beginPath(); ctx.arc(cx * s, cy * s, r * s, 0, 7); ctx.fill();
-    });
+  function drawSprite(name, cx, baseY, s) {
+    const sp = spriteCtx(name, cx, baseY, s);
+    for (const r of sp.rects) {
+      ctx.fillStyle = r[4];
+      ctx.fillRect(r[0], r[1], r[2], r[3]);
+    }
+    ctx.restore();
+  }
+
+  function scanlines() {
+    ctx.fillStyle = "rgba(0,0,0,0.16)";
+    for (let yy = 0; yy < H; yy += 3) ctx.fillRect(0, yy, W, 1);
+  }
+
+  function drawHouse(x, y, s) {
+    drawSprite("maison", x, y, s);
+  }
+
+  function drawOak(x, y, s, crack) {
+    const sp = spriteCtx("chene", x, y, s);
+    for (const r of sp.rects) {
+      ctx.fillStyle = r[4];
+      ctx.fillRect(r[0], r[1], r[2], r[3]);
+    }
     if (crack > 0) {
-      ctx.strokeStyle = `rgba(255,240,200,${crack})`;
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(2 * s, -60 * s); ctx.lineTo(10 * s, -95 * s); ctx.lineTo(4 * s, -130 * s); ctx.stroke();
+      ctx.fillStyle = `rgba(255,210,63,${crack})`;
+      [[72, 295, 10, 12], [84, 277, 10, 12], [75, 261, 10, 12], [88, 243, 10, 12]].forEach(([cx, cy, w, h]) => ctx.fillRect(cx, cy, w, h));
     }
     ctx.restore();
   }
 
   function drawCornField(x, y, w, monsterT) {
-    ctx.fillStyle = "#274a1e";
-    ctx.fillRect(x, y - 8, w, H - y);
+    ctx.fillStyle = "#17301c";
+    ctx.fillRect(x, y - 6, w, H - y + 6);
+    ctx.fillStyle = "#24522c";
+    ctx.fillRect(x, y - 6, w, 4);
     for (let i = 0; i < 14; i++) {
-      const cx = x + 14 + i * (w - 28) / 13;
+      const cxp = x + 14 + i * (w - 28) / 13;
       const h = 34 + (i % 4) * 9;
-      ctx.strokeStyle = i % 3 === 0 && monsterT > i / 14 ? "#7fb069" : "#4d7c3a";
-      ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(cx, y); ctx.quadraticCurveTo(cx + 4, y - h * 0.6, cx, y - h); ctx.stroke();
-      if (i % 3 === 0 && monsterT > i / 14) drawMonster(cx, y - h, 0.8 + (i % 3) * 0.15);
+      if (i % 3 === 0 && monsterT > i / 14) {
+        drawSprite("mais", cxp, y, 0.30 + (i % 3) * 0.07);
+      } else {
+        ctx.fillStyle = i % 3 === 0 ? "#7fb069" : "#4d7c3a";
+        ctx.fillRect(cxp - 2, y - h, 5, h);
+      }
     }
-  }
-
-  function drawMonster(x, y, s) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.fillStyle = "#8bc34a";
-    rr(-10 * s, -46 * s, 20 * s, 46 * s, 8 * s); ctx.fill();
-    ctx.fillStyle = "#ffd23f";
-    ctx.beginPath(); ctx.ellipse(0, -56 * s, 15 * s, 18 * s, 0, 0, 7); ctx.fill();
-    ctx.strokeStyle = "#e0a92e"; ctx.lineWidth = 1.5;
-    for (let r = -2; r <= 2; r++) { ctx.beginPath(); ctx.moveTo(r * 5 * s, -70 * s); ctx.lineTo(r * 6 * s, -42 * s); ctx.stroke(); }
-    ctx.fillStyle = "#fff";
-    ctx.beginPath(); ctx.arc(-5 * s, -60 * s, 4 * s, 0, 7); ctx.arc(5 * s, -60 * s, 4 * s, 0, 7); ctx.fill();
-    ctx.fillStyle = "#23213a";
-    ctx.beginPath(); ctx.arc(-5 * s, -60 * s, 2 * s, 0, 7); ctx.arc(5 * s, -60 * s, 2 * s, 0, 7); ctx.fill();
-    ctx.strokeStyle = "#c62828"; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(0, -50 * s, 5 * s, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-    ctx.strokeStyle = "#558b2f"; ctx.lineWidth = 5; ctx.lineCap = "round";
-    const wave = Math.sin(performance.now() / 180 + x) * 6 * s;
-    ctx.beginPath(); ctx.moveTo(-10 * s, -34 * s); ctx.quadraticCurveTo(-24 * s, -30 * s + wave, -28 * s, -18 * s + wave); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(10 * s, -34 * s); ctx.quadraticCurveTo(24 * s, -30 * s - wave, 28 * s, -18 * s - wave); ctx.stroke();
-    ctx.restore();
   }
 
   function drawTruck(x, y, s, t, beaconOn) {
-    ctx.save();
-    ctx.translate(x, y);
     const bounce = Math.abs(Math.sin(t / 90)) * 2 * s;
-    ctx.translate(0, -bounce);
-    ctx.fillStyle = "#2456c9";
-    rr(-95 * s, -52 * s, 120 * s, 40 * s, 8 * s); ctx.fill();
-    rr(-95 * s, -52 * s, 120 * s, 14 * s, 8 * s); ctx.fillStyle = "#3d7bff"; ctx.fill();
-    ctx.fillStyle = "#2456c9";
-    rr(20 * s, -78 * s, 55 * s, 66 * s, 10 * s); ctx.fill();
-    ctx.fillStyle = "#bfe0ff";
-    rr(28 * s, -70 * s, 38 * s, 26 * s, 5 * s); ctx.fill();
-    ctx.fillStyle = "#16233a";
-    ctx.beginPath(); ctx.arc(-70 * s, -10 * s, 15 * s, 0, 7); ctx.arc(45 * s, -10 * s, 15 * s, 0, 7); ctx.fill();
-    ctx.fillStyle = "#3a4a63";
-    ctx.beginPath(); ctx.arc(-70 * s, -10 * s, 6 * s, 0, 7); ctx.arc(45 * s, -10 * s, 6 * s, 0, 7); ctx.fill();
-    ctx.fillStyle = "#ffd23f";
-    ctx.beginPath(); ctx.arc(76 * s, -46 * s, 5 * s, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.fillRect(x - 92 * s, y - 3 * s, 190 * s, 7 * s);
+    drawSprite("pickup", x, y - bounce, s);
     if (beaconOn) {
       const phase = Math.sin(t / 120) > 0;
+      const sp = SPRITES.pickup;
+      const bx = x - (sp.w * s) / 2 + 142 * s;
+      const by = y - bounce - sp.h * s + 12 * s;
       const col = phase ? "255,59,48" : "61,123,255";
-      const g = ctx.createRadialGradient(-8 * s, -88 * s, 2, -8 * s, -88 * s, 60 * s);
-      g.addColorStop(0, `rgba(${col},0.85)`);
+      const g = ctx.createRadialGradient(bx, by, 2, bx, by, 55 * s);
+      g.addColorStop(0, `rgba(${col},0.8)`);
       g.addColorStop(1, `rgba(${col},0)`);
       ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(-8 * s, -88 * s, 60 * s, 0, 7); ctx.fill();
-      ctx.fillStyle = `rgb(${col})`;
-      rr(-16 * s, -94 * s, 16 * s, 8 * s, 3 * s); ctx.fill();
+      ctx.fillRect(bx - 55 * s, by - 55 * s, 110 * s, 110 * s);
+      ctx.fillStyle = phase ? "#ff3b30" : "#3d7bff";
+      ctx.fillRect(bx - 7 * s, by - 7 * s, 14 * s, 14 * s);
     }
-    ctx.restore();
   }
 
   function drawMarshall(x, y, s) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.fillStyle = "#2b3a67";
-    rr(-9 * s, -34 * s, 18 * s, 34 * s, 6 * s); ctx.fill();
-    ctx.fillStyle = "#1f2c4d";
-    ctx.fillRect(-8 * s, 0, 6 * s, 14 * s); ctx.fillRect(2 * s, 0, 6 * s, 14 * s);
-    ctx.fillStyle = "#ff7a1a";
-    rr(-10 * s, -36 * s, 20 * s, 14 * s, 4 * s); ctx.fill();
-    ctx.fillStyle = "#ffd23f";
-    ctx.fillRect(-10 * s, -30 * s, 20 * s, 3 * s);
-    ctx.fillStyle = "#e8b98a";
-    ctx.beginPath(); ctx.arc(0, -44 * s, 9 * s, 0, 7); ctx.fill();
-    ctx.fillStyle = "#5a3d24";
-    ctx.beginPath(); ctx.arc(0, -50 * s, 9 * s, Math.PI, 0); ctx.fill();
-    ctx.fillRect(-9 * s, -50 * s, 18 * s, 5 * s);
-    ctx.fillStyle = "#4a3018";
-    ctx.beginPath(); ctx.arc(0, -40 * s, 5.5 * s, 0.1 * Math.PI, 0.9 * Math.PI); ctx.fill();
-    ctx.fillStyle = "#23213a";
-    ctx.beginPath(); ctx.arc(-3 * s, -45 * s, 1.4 * s, 0, 7); ctx.arc(3 * s, -45 * s, 1.4 * s, 0, 7); ctx.fill();
-    ctx.strokeStyle = "#9aa4b5"; ctx.lineWidth = 4 * s; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(9 * s, -30 * s); ctx.lineTo(24 * s, -22 * s); ctx.stroke();
-    ctx.fillStyle = "#c7cdd6";
-    rr(22 * s, -30 * s, 26 * s, 9 * s, 4 * s); ctx.fill();
-    ctx.fillStyle = "#ff7a1a";
-    ctx.beginPath(); ctx.moveTo(46 * s, -26 * s); ctx.lineTo(56 * s, -21 * s); ctx.lineTo(46 * s, -16 * s); ctx.closePath(); ctx.fill();
-    ctx.restore();
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.fillRect(x - 40 * s, y - 3 * s, 80 * s, 7 * s);
+    drawSprite("marshall", x, y, s);
   }
 
   const SCENES = [
@@ -283,19 +219,20 @@
   let spoken = new Set();
 
   function drawIntro(t) {
-    const gy = drawGround();
-    const truckX = Math.min(W * 0.32, -140 + (t / INTRO_DUR) * (W * 0.42 + 140));
+    const s = Math.min(W / 620, H / 560);
+    const truckX = Math.min(W * 0.30, -160 + (t / INTRO_DUR) * (W * 0.46 + 160));
     const truckIn = t > 6.5;
     const monsters = Math.max(0, Math.min(1, (t - 12) / 4));
-    const sway = Math.sin(t * 0.9) * 0.035 + Math.max(0, (t - 3) / INTRO_DUR) * 0.05;
     const crack = t > 3 && t < 8 ? (Math.sin(t * 6) > 0.6 ? 1 : 0) : 0;
     const lightning = (t > 9 && t < 10.2 && Math.sin(t * 40) > 0) ? 1 : 0;
     drawSky(t, lightning);
-    drawCornField(W * 0.03, gy, W * 0.3, monsters);
-    drawHouse(W * 0.74, gy, Math.min(1, W / 420));
-    drawOak(W * 0.62, gy, Math.min(1, W / 430), sway, crack);
-    if (truckX > -120) drawTruck(truckX, gy, Math.min(1, W / 430), t * 1000, truckIn);
-    if (truckIn) drawMarshall(truckX + 90 * Math.min(1, W / 430), gy, Math.min(1, W / 430));
+    const gy = drawGround();
+    drawCornField(W * 0.02, gy, W * 0.24, monsters);
+    drawHouse(W * 0.80, gy, s);
+    drawOak(W * 0.63, gy, s, crack);
+    if (truckX > -140) drawTruck(truckX, gy, s, t * 1000, truckIn);
+    if (truckIn) drawMarshall(truckX - 60 * s, gy, 0.9 * s);
+    scanlines();
     const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.85);
     vg.addColorStop(0, "rgba(0,0,0,0)");
     vg.addColorStop(1, "rgba(0,0,0,.45)");

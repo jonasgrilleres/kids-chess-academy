@@ -89,7 +89,7 @@ button { font-family: inherit; cursor: pointer; }
 .panel .lead { font-weight: 700; text-align: center; color: #d8e4d2; max-width: 46ch; }
 .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; width: 100%; }
 .char-card { background: var(--cream); color: var(--ink); border-radius: var(--r-lg); padding: 12px; text-align: center; box-shadow: var(--shadow-md); }
-.char-card svg { width: 100%; height: 120px; }
+.char-card svg, .char-card img { width: 100%; height: 120px; }
 .char-card .nm { font-family: "Lilita One", sans-serif; font-size: 17px; margin-top: 6px; }
 .char-card .rl { font-size: 12px; font-weight: 800; color: var(--muted); }
 
