@@ -81,6 +81,17 @@
 
   let introRAF = 0, introStart = 0;
 
+  const SCENES = [
+    { at: 0.4, key: "intro_0", text: REPLIQUES.intro_0 },
+    { at: 4.2, key: "intro_1", text: REPLIQUES.intro_1 },
+    { at: 8.0, key: "intro_2", text: REPLIQUES.intro_2 },
+    { at: 11.5, key: "intro_3", text: REPLIQUES.intro_3 },
+    { at: 15.0, key: "intro_4", text: REPLIQUES.intro_4 },
+    { at: 18.5, key: "intro_5", text: REPLIQUES.intro_5 },
+  ];
+  const INTRO_DUR = 23;
+  let spoken = new Set();
+
   function resize() {
     if (window.Intro3D) window.Intro3D.resize();
   }
