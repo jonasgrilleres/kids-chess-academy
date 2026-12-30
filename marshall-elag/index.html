@@ -26,6 +26,8 @@
 
 <section id="scene-intro" hidden>
   <canvas id="intro-canvas"></canvas>
+  <div class="bar top"></div>
+  <div class="bar bot"></div>
   <div id="intro-title">
     <div>
       <div class="big">MARSHALL<br>ÉLAG</div>
@@ -63,27 +65,27 @@
     <p class="lead">Voici la galerie des protagonistes de l'aventure.</p>
     <div class="gallery">
       <div class="char-card">
-        <img src="img/marshall.svg" alt="Marshall Élag" style="width:100%;height:120px;image-rendering:pixelated">
+        <canvas class="char3d" data-char="marshall" width="240" height="240"></canvas>
         <div class="nm">Marshall Élag</div>
         <div class="rl">Élagueur — mulet, barbe, baudrier orange, tronçonneuse</div>
       </div>
       <div class="char-card">
-        <img src="img/chene.svg" alt="Le grand chêne" style="width:100%;height:120px;image-rendering:pixelated">
+        <canvas class="char3d" data-char="chene" width="240" height="240"></canvas>
         <div class="nm">Le grand chêne</div>
         <div class="rl">Il penche vers la maison… il faut le sauver !</div>
       </div>
       <div class="char-card">
-        <img src="img/maison.svg" alt="La maison" style="width:100%;height:120px;image-rendering:pixelated">
+        <canvas class="char3d" data-char="maison" width="240" height="240"></canvas>
         <div class="nm">La maison</div>
         <div class="rl">En plein dans la ligne de chute du chêne</div>
       </div>
       <div class="char-card">
-        <img src="img/mais.svg" alt="Maïs mutant OGM" style="width:100%;height:120px;image-rendering:pixelated">
+        <canvas class="char3d" data-char="mais" width="240" height="240"></canvas>
         <div class="nm">Maïs mutant OGM</div>
         <div class="rl">Le champ voisin a dégénéré… grrrooaaaar !</div>
       </div>
       <div class="char-card">
-        <img src="img/pickup.svg" alt="Le pickup 4x4" style="width:100%;height:120px;image-rendering:pixelated">
+        <canvas class="char3d" data-char="pickup" width="240" height="240"></canvas>
         <div class="nm">Le pickup 4x4</div>
         <div class="rl">Bleu, gyrophare… il arrive à la rescousse</div>
       </div>
@@ -128,7 +130,10 @@
   </div>
 </section>
 
-<script src="sprites.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="characters3d.js"></script>
+<script src="gallery3d.js"></script>
+<script src="intro3d.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

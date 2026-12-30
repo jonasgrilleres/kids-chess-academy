@@ -74,12 +74,18 @@ Scripts prêts dans `voix-marshall/scripts-voix.md` → à enregistrer avec Mist
 `voix-marshall/<clé>.mp3` (repli automatique : synthèse vocale du navigateur).
 
 
-## Direction artistique retenue : rétro 16-bit
+## Direction artistique retenue : 3D low-poly + voix théâtrales
 
-Tous les personnages sont des **sprites pixel façon console** (grille 10 px, palette limitée,
-scanlines CRT) : cohérent avec la console ESP32. Sources éditables dans `da-proposals/`
-(3 versions proposées : A cartoon BD, B cartoon US, C rétro retenu), sprites finaux dans
-`img/*.svg` (galerie) et `sprites.js` (intro canvas, rendu via `drawSprite` + scanlines).
+- Personnages et scène d'intro en **vraie 3D** (Three.js r128 vendored dans `lib/`) : modèles low-poly
+  expressifs (yeux, sourcils, bouche, clignements) construits dans `characters3d.js`.
+- **Intro cinématique** (`intro3d.js`) : caméra sur keyframes (dolli, travelling avec le pickup,
+  push sur le chêne), nuit étoilée, brouillard, éclair de foudre, fissure du chêne, gyrophare
+  rouge/bleu avec lumière dynamique, maïs mutants qui surgissent du champ, barres letterbox 8vh.
+- **Galerie 3D** (`gallery3d.js`) : chaque carte fait tourner son personnage en WebGL.
+- 3 propositions de DA archivées en SVG+PNG dans `da-proposals/` (A cartoon BD, B cartoon US,
+  C rétro 16-bit — C a d'abord été retenu, puis remplacé par la 3D).
+- **Voix** : 20 MP3 Voxtral `voxtral-mini-tts-3-1` avec tags d'émotion/pace inline
+  (`[emotion=excited][pace=fast]…`) et `expressiveness` 2.2–4.0 pour un jeu théâtral.
 
 ## Hébergement
 
